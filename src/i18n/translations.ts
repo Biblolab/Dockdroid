@@ -270,7 +270,7 @@ const en = {
   settings_changelog: 'Changelog',
   settings_changelogTitle: 'Changelog',
   settings_about1:
-    'DockMobile is an independent client for Dockhand. All communication goes directly from your phone to your own server – no data is sent to third parties.',
+    'Dockdroid is an independent client for Dockhand. All communication goes directly from your phone to your own server – no data is sent to third parties.',
   settings_about2:
     'If you use a self-signed certificate, open the server once in the browser on your phone and accept it, or run Dockhand behind an https proxy.',
   settings_remove: 'Remove connection',
@@ -686,7 +686,7 @@ const nb: Record<TransKey, string> = {
   settings_changelog: 'Endringslogg',
   settings_changelogTitle: 'Endringslogg',
   settings_about1:
-    'DockMobile er en uavhengig klient for Dockhand. All kommunikasjon går direkte fra telefonen til din egen server – ingen data sendes til tredjepart.',
+    'Dockdroid er en uavhengig klient for Dockhand. All kommunikasjon går direkte fra telefonen til din egen server – ingen data sendes til tredjepart.',
   settings_about2:
     'Bruker du et selvsignert sertifikat, åpne serveren én gang i nettleseren på telefonen og godta det, eller kjør Dockhand bak en https-proxy.',
   settings_remove: 'Fjern tilkobling',
@@ -1079,7 +1079,7 @@ const es: Record<TransKey, string> = {
   settings_version: "Versión",
   settings_changelog: "Registro de cambios",
   settings_changelogTitle: "Registro de cambios",
-  settings_about1: "DockMobile es un cliente independiente para Dockhand. Toda la comunicación va directamente desde su teléfono a su propio servidor; no se envían datos a terceros.",
+  settings_about1: "Dockdroid es un cliente independiente para Dockhand. Toda la comunicación va directamente desde su teléfono a su propio servidor; no se envían datos a terceros.",
   settings_about2: "Si utiliza un certificado autofirmado, abra el servidor una vez en el navegador de su teléfono y acéptelo, o ejecute Dockhand detrás de un proxy https.",
   settings_remove: "Quitar conexión",
   settings_confirmRemoveTitle: "¿Quitar conexión?",
@@ -1470,7 +1470,7 @@ const fr: Record<TransKey, string> = {
   settings_version: "Version",
   settings_changelog: "Journal des modifications",
   settings_changelogTitle: "Journal des modifications",
-  settings_about1: "DockMobile est un client indépendant pour Dockhand. Toutes les communications vont directement de votre téléphone vers votre propre serveur – aucune donnée n’est envoyée à des tiers.",
+  settings_about1: "Dockdroid est un client indépendant pour Dockhand. Toutes les communications vont directement de votre téléphone vers votre propre serveur – aucune donnée n’est envoyée à des tiers.",
   settings_about2: "Si vous utilisez un certificat auto-signé, ouvrez le serveur une fois dans le navigateur de votre téléphone et acceptez-le, ou exécutez Dockhand derrière un proxy https.",
   settings_remove: "Supprimer la connexion",
   settings_confirmRemoveTitle: "Supprimer la connexion ?",

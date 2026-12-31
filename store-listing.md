@@ -1,13 +1,13 @@
-# Google Play Store Listing — DockMobile
+# Google Play Store Listing — Dockdroid
 
 ## App name
-DockMobile
+Dockdroid
 
 ## Short description (max 80 chars)
 Independent Android client for Dockhand – manage and update containers
 
 ## Full description
-DockMobile is an independent, open-source Android client for Dockhand,
+Dockdroid is an independent, open-source Android client for Dockhand,
 the self-hosted Docker management UI.
 
 - Container list with live status (running / stopped / paused)
@@ -19,7 +19,7 @@ the self-hosted Docker management UI.
 - Compose stacks view per environment, with deploy and create
 - Release notes for containers with pending updates
 - Server info: host, CPU, memory, uptime and Docker version
-- Nine color themes (Tokyo Night, Dracula, Nord, Catppuccin, Gruvbox, One Dark, Rosé Pine, Kanagawa, DockMobile)
+- Nine color themes (Tokyo Night, Dracula, Nord, Catppuccin, Gruvbox, One Dark, Rosé Pine, Kanagawa, Dockdroid)
 - Switch between multiple Docker environments from the home screen
 - API token stored encrypted on the phone (Android Keystore)
 
@@ -33,7 +33,7 @@ This project is not affiliated with Finsys/Dockhand.
 Tools
 
 ## Privacy policy URL
-https://raw.githubusercontent.com/flugheim/dockmobile/master/privacy-policy.md
+https://raw.githubusercontent.com/Biblolab/Dockdroid/master/privacy-policy.md
 (or enable GitHub Pages and use that URL)
 
 ## Screenshots needed

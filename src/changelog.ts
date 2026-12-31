@@ -1,4 +1,13 @@
-export const CHANGELOG = `1.6.5
+export const CHANGELOG = `1.7.0
+- New Automations tab: sync/deploy Git stacks, toggle or run schedules, and run or stop backups.
+- Stack editing: edit compose and raw .env with conflict detection, optional redeploy.
+- Container files: browse, edit text, upload, download and delete entries.
+- Interactive container terminal and one-shot command runner.
+- Optional Pangolin access-token headers in connection settings.
+- Fix: stack forms scroll above the keyboard.
+- Renamed to Dockdroid; the Android package is now com.biblolab.dockdroid.
+
+1.6.5
 - Themed popups: confirmations and messages (Update all, stop, restart, prune, delete, remove connection, errors and the changelog) now use the app theme and font instead of the system dialog.
 - Fix: the changelog dialog scrolls again.
 - Added alternate DockMobile icon artwork as a separate adaptive icon; the default launcher icon and Material You themed icon are unchanged.

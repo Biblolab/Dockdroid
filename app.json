@@ -2,7 +2,7 @@
   "expo": {
     "name": "Dockdroid",
     "slug": "dockdroid",
-    "version": "1.6.5",
+    "version": "1.7.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -11,7 +11,7 @@
     },
     "android": {
       "package": "com.biblolab.dockdroid",
-      "versionCode": 10605,
+      "versionCode": 10700,
       "adaptiveIcon": {
         "backgroundColor": "#0B1D3A",
         "foregroundImage": "./assets/android-icon-foreground.png",

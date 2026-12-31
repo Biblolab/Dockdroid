@@ -1,13 +1,19 @@
-# DockMobile
+# Dockdroid
 
 <p align="center">
-  <img src="assets/icon.png" alt="DockMobile icon" width="128" height="128" />
+  <img src="assets/icon.png" alt="Dockdroid icon" width="128" height="128" />
 </p>
 
 An independent Android client for [Dockhand](https://dockhand.pro) – built to be
 fast and simple for daily use, with one focus: **keeping your containers updated**.
 
-DockMobile is a personal project, shaped around my own needs for managing Dockhand
+> **Fork note:** Dockdroid is a fork of [Dockdroid](https://github.com/Biblolab/Dockdroid)
+> by Kenneth Flugheim (MIT). It keeps the original base and adds stack editing,
+> container files and terminal access, a one-shot command runner, an Automations
+> tab for Git stacks/schedules/backups, and optional Pangolin access-token headers.
+
+
+Dockdroid is a personal project, shaped around my own needs for managing Dockhand
 on Android. Feedback and suggestions are always welcome – if you have an idea or
 spot something that could be better, please open an issue. The app has **no ads
 and no telemetry**; your usage is never tracked.
@@ -24,7 +30,7 @@ and no telemetry**; your usage is never tracked.
   - Global metrics summary showing total running containers, stopped containers, and pending updates across all environments.
   - Dedicated environment cards displaying health status (online/offline), active environment badge, container counts, stopped count, and pending updates.
   - One-tap selection to switch active host and view its containers.
-- **Navigation**: Bottom tabs for Environments, Containers, Stacks, Resources and Settings, with the current environment shown as a switcher in the header.
+- **Navigation**: Bottom tabs for Environments, Containers, Stacks, Resources, Automations and Settings, with the current environment shown as a switcher in the header.
 - **Container list**: Live status (running / stopped / paused), image name, and status text.
 - **Live resource usage**: CPU and memory on container cards, stack totals on stack cards and a usage card on container details (CPU, memory usage/limit, network and disk I/O), polled every 5 s while the screen is focused.
 - **Resources**: Images, volumes and networks per environment with sizes and counts; delete single items (name-confirm) and prune unused images, volumes or networks.
@@ -39,7 +45,13 @@ and no telemetry**; your usage is never tracked.
 - **Release notes**: Containers with a pending update link directly to the upstream GitHub releases (GHCR and LinuxServer images).
 - **Server info**: Host IP, platform, CPU, memory, uptime, Docker version and system stats for each environment.
 - **Log viewer**: Auto-refreshing container logs with pause and reload controls.
-- **Themes**: Nine built-in color palettes – Tokyo Night, Dracula, Nord, Catppuccin Mocha, Gruvbox Dark, One Dark, Rosé Pine, Kanagawa and DockMobile.
+- **Stack editing**: Open an existing stack, edit its compose file and raw `.env` and save with conflict detection (409 → reload). Optionally redeploy after saving.
+- **Container files**: Browse folders, read and edit text files, upload through the system picker, download tar.gz archives and delete entries.
+- **Terminal**: Interactive shell per container using xterm.js in a WebView, wired to Dockhand's exec WebSocket with shell detection.
+- **Quick commands**: Run a short one-shot command in a container and inspect stdout, stderr and exit code.
+- **Automations**: Git stack list with sync/deploy, schedule list with toggle/run, and backup configs with manual run and stop.
+- **Pangolin access tokens**: Optional `P-Access-Token-Id` / `P-Access-Token` fields on connect and settings, so a Dockhand behind Pangolin can stay locked without an `api/*` bypass.
+- **Themes**: Nine built-in color palettes – Tokyo Night, Dracula, Nord, Catppuccin Mocha, Gruvbox Dark, One Dark, Rosé Pine, Kanagawa and Dockdroid.
 - **Encrypted credentials**: API tokens are securely stored on your device (Android Keystore via `expo-secure-store`).
 - **Localization**: English, Norwegian (Bokmål), Spanish and French, with automatic system language detection or manual override in settings.
 
@@ -66,7 +78,7 @@ and no telemetry**; your usage is never tracked.
 
 ### 2. Connect in the app
 
-1. Launch DockMobile.
+1. Launch Dockdroid.
 2. Enter your Dockhand server address, e.g. `http://192.168.1.10:3000`.
 3. Paste the token (`dh_...`).
 4. Tap **Connect** – the app verifies authentication and fetches all your environments.
@@ -82,10 +94,10 @@ and no telemetry**; your usage is never tracked.
 
 ## Download & Releases
 
-- **GitHub Releases**: Download prebuilt `.apk` files directly from the [Releases](https://github.com/flugheim/dockmobile/releases) tab.
+- **GitHub Releases**: Download prebuilt `.apk` files directly from the [Releases](https://github.com/Biblolab/Dockdroid/releases) tab.
 - **Obtainium**: Install and auto-update via [Obtainium](https://github.com/ImranR98/Obtainium) – tap
-  [this link](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/flugheim/dockmobile)
-  to add DockMobile to Obtainium, or add `https://github.com/flugheim/dockmobile` manually.
+  [this link](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/Biblolab/Dockdroid)
+  to add Dockdroid to Obtainium, or add `https://github.com/Biblolab/Dockdroid` manually.
 - **Automated CI/CD**: Every push to `master` and every version tag runs a full test suite and builds a release APK automatically via GitHub Actions.
 - **Testing unreleased work**: open **Actions → Build Android APK → Run workflow**, pick a branch and download the `dockmobile-apk` artifact. Branch runs never create a release.
 
@@ -94,7 +106,7 @@ and no telemetry**; your usage is never tracked.
 ### Automated GitHub Actions (Recommended)
 Pushing a release tag builds the APK and publishes a GitHub Release whose body comes from `release-notes/v<version>.md`:
 ```bash
-git tag -a v1.6.0 -m "DockMobile 1.6.0"
+git tag -a v1.6.0 -m "Dockdroid 1.6.0"
 git push origin v1.6.0
 ```
 
@@ -182,7 +194,7 @@ npm test            # Client normalization, i18n parity and palette tests
 
 ## Development & AI assistance
 
-DockMobile is developed with substantial assistance from large language models (LLMs)
+Dockdroid is developed with substantial assistance from large language models (LLMs)
 for code generation, refactoring and debugging. All changes are reviewed, type-checked
 and tested by the maintainer before release. I believe in transparency: the full
 source code, commit history and build process are open for inspection, and the

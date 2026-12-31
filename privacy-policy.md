@@ -1,8 +1,8 @@
-# Privacy Policy — DockMobile
+# Privacy Policy — Dockdroid
 
 _Last updated: 2026-11-28_
 
-DockMobile is an independent, open-source Android client for Dockhand. It
+Dockdroid is an independent, open-source Android client for Dockhand. It
 does not collect, store, transmit, or share any personal data.
 
 ## What the app does
@@ -33,6 +33,6 @@ does not collect, store, transmit, or share any personal data.
 ## Contact
 
 Questions about this policy: open an issue at
-https://github.com/flugheim/dockmobile/issues
+https://github.com/Biblolab/Dockdroid/issues
 
 This project is not affiliated with Finsys/Dockhand.

@@ -1,4 +1,4 @@
-DockMobile er en uavhengig Android-klient med åpen kildekode for Dockhand,
+Dockdroid er en uavhengig Android-klient med åpen kildekode for Dockhand,
 plattformen for å styre Docker fra nettleseren.
 
 - Containerliste med sanntidsstatus (kjører / stoppet / pauset)
@@ -10,7 +10,7 @@ plattformen for å styre Docker fra nettleseren.
 - Stack-visning per miljø, med deploy og oppretting av nye stacker
 - Release notes for containere med ventende oppdatering
 - Serverinfo: vert, CPU, minne, oppetid og Docker-versjon
-- Ni fargetemaer (Tokyo Night, Dracula, Nord, Catppuccin, Gruvbox, One Dark, Rosé Pine, Kanagawa, DockMobile)
+- Ni fargetemaer (Tokyo Night, Dracula, Nord, Catppuccin, Gruvbox, One Dark, Rosé Pine, Kanagawa, Dockdroid)
 - Bytt mellom flere Docker-miljøer direkte fra hjem-skjermen
 - API-token lagres kryptert på telefonen (Android Keystore)
 

@@ -1,0 +1,1 @@
+1.7.0: Automations tab (Git sync/deploy, schedules, backups), stack editor, container files, terminal, quick commands and Pangolin access-token headers. Renamed to Dockdroid.

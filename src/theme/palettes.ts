@@ -207,7 +207,7 @@ export const themeMeta: Record<ThemeName, ThemeMeta> = {
   oneDark: { label: 'One Dark', isDark: true },
   rosePine: { label: 'Rosé Pine', isDark: true },
   kanagawa: { label: 'Kanagawa', isDark: true },
-  dockMobile: { label: 'DockMobile', isDark: true },
+  dockMobile: { label: 'Dockdroid', isDark: true },
 };
 
 /** Er `value` et tema vi kjenner? Brukes ved lesing av lagret valg. */

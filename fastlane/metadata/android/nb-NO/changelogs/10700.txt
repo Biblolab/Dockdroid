@@ -1,0 +1,1 @@
+1.7.0: Automasjoner (Git-synk/publiser, timeplaner, sikkerhetskopier), stackeditor, containerfiler, terminal, hurtigkommandoer og Pangolin-headere. Omdøpt til Dockdroid.
