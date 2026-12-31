@@ -285,3 +285,39 @@ export interface BackupDestination {
   repository: string;
   lastTestStatus: string | null;
 }
+
+export interface DockhandTemplateEnv {
+  name: string;
+  label: string;
+  default?: string;
+}
+
+export interface DockhandTemplate {
+  id: string;
+  type: 'container' | 'stack';
+  title: string;
+  description: string;
+  logo: string;
+  categories: string[];
+  source: string;
+  image?: string;
+  ports?: string[];
+  volumes?: { bind: string; container: string }[];
+  env?: DockhandTemplateEnv[];
+  restartPolicy?: string;
+  repository?: { url: string; stackfile: string };
+  network?: string;
+  stars?: number;
+  pulls?: number;
+  note?: string;
+  projectUrl?: string;
+  detailsUrl?: string;
+}
+
+export interface TemplateSource {
+  id: number;
+  name: string;
+  url: string;
+  enabled: boolean;
+  builtin: boolean;
+}

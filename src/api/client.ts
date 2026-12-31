@@ -8,7 +8,7 @@
  * normaliseres (se normalize* under).
  */
 
-import type { ActivityEvent, BackupConfig, BackupDestination, Container, ComposeStack, ContainerExecResult, ContainerFileEntry, ContainerFileListing, ContainerInspect, ContainerStats, DockerImage, DockerNetwork, DockerVolume, DockhandEnvironment, GitStack, HostInfo, LogLine, PruneResult, Schedule, StackContainer, StackStats, SystemInfo } from '../types';
+import type { ActivityEvent, BackupConfig, BackupDestination, Container, ComposeStack, ContainerExecResult, ContainerFileEntry, ContainerFileListing, ContainerInspect, ContainerStats, DockerImage, DockerNetwork, DockerVolume, DockhandEnvironment, DockhandTemplate, DockhandTemplateEnv, GitStack, HostInfo, LogLine, PruneResult, Schedule, StackContainer, StackStats, SystemInfo, TemplateSource } from '../types';
 import { getCurrentLang, translate } from '../i18n/translations';
 
 export class ApiError extends Error {
@@ -183,6 +183,54 @@ export class DockhandClient {
   async getStacks(): Promise<ComposeStack[]> {
     const data = await this.request<unknown>('/api/stacks');
     return normalizeStacks(data);
+  }
+
+  // ------------------------------------------------------------- maler
+  async getTemplates(): Promise<DockhandTemplate[]> {
+    const data = await this.request<unknown>('/api/templates');
+    return normalizeTemplates(data);
+  }
+
+  async getTemplateCompose(template: DockhandTemplate): Promise<string> {
+    const data = await this.request<{ compose?: unknown; error?: unknown }>('/api/templates/compose', {
+      method: 'POST',
+      body: JSON.stringify({ template }),
+      timeoutMs: 120000,
+    });
+    if (typeof data?.compose !== 'string' || !data.compose.trim()) {
+      const msg = typeof data?.error === 'string' && data.error ? data.error : translate(getCurrentLang(), 'templates_composeFailed');
+      throw new ApiError(0, msg);
+    }
+    return data.compose;
+  }
+
+  async getTemplateSources(): Promise<TemplateSource[]> {
+    const data = await this.request<unknown>('/api/templates/sources');
+    return normalizeTemplateSources(data);
+  }
+
+  async updateTemplateSource(id: number, updates: { enabled?: boolean; name?: string; url?: string }): Promise<void> {
+    await this.request<unknown>('/api/templates/sources', {
+      method: 'PUT',
+      body: JSON.stringify({ id, ...updates }),
+    });
+  }
+
+  async addTemplateSource(name: string, url: string): Promise<TemplateSource> {
+    const data = await this.request<unknown>('/api/templates/sources', {
+      method: 'POST',
+      body: JSON.stringify({ name: name.trim(), url: url.trim() }),
+    });
+    const added = normalizeTemplateSources([data])[0];
+    if (!added) throw new ApiError(0, translate(getCurrentLang(), 'templates_sourceAddFailed'));
+    return added;
+  }
+
+  async deleteTemplateSource(id: number): Promise<void> {
+    await this.request<unknown>('/api/templates/sources', {
+      method: 'DELETE',
+      query: { id },
+    });
   }
 
   /** Henter parsede miljøvariabler for en stack. */
@@ -1405,4 +1453,100 @@ export function normalizeActivity(data: unknown): ActivityResult {
   }
   const total = typeof o['total'] === 'number' && Number.isFinite(o['total']) ? (o['total'] as number) : events.length;
   return { events, total };
+}
+
+
+// ------------------------------------------------------------------- maler
+
+export function normalizeTemplates(data: unknown): DockhandTemplate[] {
+  const rows = Array.isArray(data) ? data : toArray<any>(data, ['templates', 'data', 'items']);
+  const out: DockhandTemplate[] = [];
+  for (const raw of rows) {
+    if (!raw || typeof raw !== 'object') continue;
+    const o = raw as Record<string, unknown>;
+    const title = firstString(o, 'title', 'name');
+    if (!title) continue;
+    const type = o['type'] === 'stack' || o['type'] === 3 ? 'stack' : 'container';
+    const source = str(o['source']) || 'Dockhand';
+    const id = str(o['id']) || `${source}:${title}`;
+    const template: DockhandTemplate = {
+      id,
+      type,
+      title,
+      description: str(o['description']),
+      logo: str(o['logo']),
+      categories: Array.isArray(o['categories'])
+        ? o['categories'].filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+        : [],
+      source,
+    };
+    const image = str(o['image']);
+    if (image) template.image = image;
+    if (Array.isArray(o['ports'])) {
+      template.ports = o['ports'].map((p) => String(p)).filter((p) => p.length > 0);
+    }
+    if (Array.isArray(o['volumes'])) {
+      template.volumes = o['volumes']
+        .filter((v): v is Record<string, unknown> => !!v && typeof v === 'object')
+        .map((v) => ({ bind: str(v['bind']), container: str(v['container']) }))
+        .filter((v) => v.bind.length > 0 && v.container.length > 0);
+    }
+    if (Array.isArray(o['env'])) {
+      const env: DockhandTemplateEnv[] = [];
+      for (const rawEnv of o['env']) {
+        if (!rawEnv || typeof rawEnv !== 'object') continue;
+        const e = rawEnv as Record<string, unknown>;
+        const name = str(e['name']);
+        if (!name) continue;
+        const item: DockhandTemplateEnv = {
+          name,
+          label: firstString(e, 'label') || name,
+        };
+        if (e['default'] !== undefined && e['default'] !== null) item.default = String(e['default']);
+        env.push(item);
+      }
+      template.env = env;
+    }
+    const restartPolicy = firstString(o, 'restartPolicy', 'restart_policy');
+    if (restartPolicy) template.restartPolicy = restartPolicy;
+    if (o['repository'] && typeof o['repository'] === 'object') {
+      const repo = o['repository'] as Record<string, unknown>;
+      const url = str(repo['url']);
+      const stackfile = str(repo['stackfile']);
+      if (url && stackfile) template.repository = { url, stackfile };
+    }
+    const network = str(o['network']);
+    if (network) template.network = network;
+    if (typeof o['stars'] === 'number') template.stars = o['stars'];
+    if (typeof o['pulls'] === 'number') template.pulls = o['pulls'];
+    const note = str(o['note']);
+    if (note) template.note = note;
+    const projectUrl = str(o['projectUrl']);
+    if (projectUrl) template.projectUrl = projectUrl;
+    const detailsUrl = str(o['detailsUrl']);
+    if (detailsUrl) template.detailsUrl = detailsUrl;
+    out.push(template);
+  }
+  return out;
+}
+
+export function normalizeTemplateSources(data: unknown): TemplateSource[] {
+  const rows = Array.isArray(data) ? data : toArray<any>(data, ['sources', 'data', 'items']);
+  const out: TemplateSource[] = [];
+  for (const raw of rows) {
+    if (!raw || typeof raw !== 'object') continue;
+    const o = raw as Record<string, unknown>;
+    const id = typeof o['id'] === 'number' ? o['id'] : Number(o['id']);
+    const name = str(o['name']);
+    const url = str(o['url']);
+    if (!Number.isFinite(id) || !name || !url) continue;
+    out.push({
+      id,
+      name,
+      url,
+      enabled: o['enabled'] !== false,
+      builtin: o['builtin'] === true || o['builtIn'] === true || o['isBuiltin'] === true,
+    });
+  }
+  return out;
 }

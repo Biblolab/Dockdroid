@@ -11,6 +11,7 @@ import {
 import { Redirect, useNavigation, useRouter, useFocusEffect } from 'expo-router';
 
 import { StackCard } from '../../components/StackCard';
+import { TemplatesPanel } from '../../components/TemplatesPanel';
 import { ConfirmDeleteModal } from '../../components/ConfirmDeleteModal';
 import { useDialog } from '../../components/Dialog';
 import { EnvironmentPicker } from '../../components/EnvironmentPicker';
@@ -39,6 +40,7 @@ export default function StacksScreen() {
 
   const stackStats = useStackStats();
 
+  const [mode, setMode] = useState<'stacks' | 'templates'>('stacks');
   const [stacks, setStacks] = useState<ComposeStack[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -213,7 +215,7 @@ export default function StacksScreen() {
     return <Redirect href="/connect" />;
   }
 
-  if (loading && stacks.length === 0) {
+  if (loading && stacks.length === 0 && mode === 'stacks') {
     return (
       <View style={[styles.flex, styles.center]}>
         <Text style={styles.muted}>{t('list_loading')}</Text>
@@ -236,6 +238,31 @@ export default function StacksScreen() {
 
       <HostInfoModal visible={infoOpen} environment={currentEnv} onClose={() => setInfoOpen(false)} />
 
+      <View style={styles.modeRow}>
+        <Button
+          label={t('nav_stacks')}
+          icon="layers"
+          small
+          variant={mode === 'stacks' ? 'primary' : 'secondary'}
+          onPress={() => setMode('stacks')}
+          style={styles.modeButton}
+          testID="stacks-mode-stacks"
+        />
+        <Button
+          label={t('templates_title')}
+          icon="cube"
+          small
+          variant={mode === 'templates' ? 'primary' : 'secondary'}
+          onPress={() => setMode('templates')}
+          style={styles.modeButton}
+          testID="stacks-mode-templates"
+        />
+      </View>
+
+      {mode === 'templates' ? (
+        <TemplatesPanel />
+      ) : (
+        <>
       {error ? <ErrorBanner message={error} onRetry={() => void load('refresh')} /> : null}
 
       <SearchInput
@@ -368,6 +395,8 @@ export default function StacksScreen() {
         onConfirm={() => void handleDeleteStack()}
         onCancel={() => setDeleteTarget(null)}
       />
+        </>
+      )}
     </View>
   );
 }
@@ -376,6 +405,8 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.bg },
   center: { alignItems: 'center', justifyContent: 'center' },
+  modeRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 2 },
+  modeButton: { flex: 1 },
   muted: { color: colors.textDim },
   listView: { flex: 1, minHeight: 0 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },

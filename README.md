@@ -4,13 +4,13 @@
   <img src="assets/icon.png" alt="Dockdroid icon" width="128" height="128" />
 </p>
 
-An independent Android client for [Dockhand](https://dockhand.pro) – built to be
-fast and simple for daily use, with one focus: **keeping your containers updated**.
+An independent Android client for [Dockhand](https://dockhand.pro) – built to make
+managing Docker hosts fast and simple from your phone.
 
 > **Fork note:** Dockdroid is a fork of [DockMobile](https://github.com/flugheim/dockmobile)
 > by Kenneth Flugheim (MIT). It keeps the original base and adds stack editing,
-> container files and terminal access, a one-shot command runner, and an
-> Automations tab for Git stacks/schedules/backups.
+> app templates, GitHub stack import, container files and terminal access, a
+> one-shot command runner, and an Automations tab for Git stacks/schedules/backups.
 
 Dockdroid is built for fast, everyday Docker management from your phone. Feedback
 and suggestions are always welcome – if you have an idea or spot something that
@@ -36,6 +36,8 @@ your usage is never tracked.
 - **Search**: Filter containers (name or image), stacks and resources as you type.
 - **Activity log**: Per-environment log of Docker events (start, stop, exit, restart, update, OOM, health …) with colour-coded actions, search by container and paging. Open it from the dashboard header or a container's page.
 - **Compose stacks**: Browse compose stacks per environment with container states and pending updates. Deploy (optionally pulling images, building and force-recreating), restart and delete stacks, and create new Compose stacks from the app – including environment variables, with secrets masked.
+- **App templates**: Browse Dockhand's template catalogs inside the Stacks tab, search and filter by category or source, open Project/Details links, and tap a template to prefill a new stack. Manage template sources (toggle, add custom catalogs, remove custom ones).
+- **GitHub import**: Paste a public GitHub repo link into Create Stack to find its compose file and optional `.env` example. Prefills the stack name, compose and env vars with safe placeholders; choose a nested compose file if none sits at the repo root.
 - **Start / Stop / Restart**: Immediate container lifecycle controls with safety confirmation on stop.
 - **Delete with confirmation**: Containers and stacks are deleted only after typing their name to confirm.
 - **One-tap updates**: Tap "Update" on any container to pull the newest image and recreate it.
@@ -179,6 +181,8 @@ src/
 | Logs | `GET /api/containers/<id>/logs?tail=400` |
 | Compose stacks | `GET /api/stacks?env=<id>`, `GET /api/stacks/<name>/env[/raw]` |
 | Create / deploy / restart / delete stack | `POST /api/stacks`, `POST /api/stacks/<name>/{deploy,restart}`, `DELETE /api/stacks/<name>` |
+| App templates | `GET /api/templates`, `POST /api/templates/compose` |
+| Template sources | `GET/POST/PUT/DELETE /api/templates/sources` |
 
 All requests include `Authorization: Bearer dh_...`.
 
@@ -187,7 +191,7 @@ All requests include `Authorization: Bearer dh_...`.
 ```bash
 npx tsc --noEmit    # TypeScript typechecking
 npx expo lint       # ESLint verification
-npm test            # Client normalization, i18n parity and palette tests
+npm test            # Client normalization, templates/GitHub import, i18n parity and palette tests
 ```
 
 ## Development & AI assistance

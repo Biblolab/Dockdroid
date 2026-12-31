@@ -1,7 +1,9 @@
 import React, { useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Modal,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -13,8 +15,11 @@ import { Redirect, Stack, useRouter } from 'expo-router';
 import { useDialog } from '../components/Dialog';
 import { Button, ErrorBanner } from '../components/ui';
 import { CodeEditor } from '../components/CodeEditor';
+import { loadGithubCompose, lookupGithubRepo, type GithubRepoLookup } from '../api/github';
 import { Icon } from '../components/Icon';
 import { Text } from '../components/Text';
+import { takeStackDraft } from '../state/stackDraft';
+import { suggestStackName } from '../utils/templates';
 import { useSettings } from '../state/SettingsContext';
 import { radius } from '../theme';
 import type { Palette } from '../theme/palettes';
@@ -29,12 +34,77 @@ export default function CreateStackScreen() {
   const scrollRef = useRef<ScrollView>(null);
   const envRowY = useRef<Record<number, number>>({});
   const envSectionY = useRef(0);
-  const [name, setName] = useState('');
-  const [compose, setCompose] = useState('');
+  const [initialDraft] = useState(() => takeStackDraft());
+  const [name, setName] = useState(initialDraft?.name ?? '');
+  const [compose, setCompose] = useState(initialDraft?.compose ?? '');
   const [start, setStart] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [envVars, setEnvVars] = useState<{ key: string; value: string; isSecret: boolean }[]>([]);
+  const [envVars, setEnvVars] = useState<{ key: string; value: string; isSecret: boolean }[]>(
+    initialDraft?.envVars ?? [],
+  );
+  const [sourceLabel, setSourceLabel] = useState<string | null>(initialDraft?.sourceLabel ?? null);
+  const [githubOpen, setGithubOpen] = useState(false);
+  const [githubUrl, setGithubUrl] = useState('');
+  const [githubBusy, setGithubBusy] = useState(false);
+  const [githubError, setGithubError] = useState<string | null>(null);
+  const [githubChoices, setGithubChoices] = useState<{ lookup: GithubRepoLookup; paths: string[] } | null>(null);
+
+  function resetGithubDialog() {
+    setGithubOpen(false);
+    setGithubError(null);
+    setGithubChoices(null);
+  }
+
+  function applyGithubResult(lookup: GithubRepoLookup, result: { compose: string; envVars: { key: string; value: string; isSecret: boolean }[] }) {
+    setName(suggestStackName(lookup.name));
+    setCompose(result.compose);
+    setEnvVars(result.envVars);
+    setSourceLabel(`github.com/${lookup.owner}/${lookup.repo}`);
+    setGithubUrl('');
+    setGithubError(null);
+    setGithubChoices(null);
+    setGithubOpen(false);
+  }
+
+  async function lookupGithub() {
+    if (githubBusy) return;
+    const url = githubUrl.trim();
+    if (!url) {
+      setGithubError(t('github_invalidUrl'));
+      return;
+    }
+    setGithubBusy(true);
+    setGithubError(null);
+    setGithubChoices(null);
+    try {
+      const lookup = await lookupGithubRepo(url);
+      if (!lookup.preferred) {
+        setGithubChoices({ lookup, paths: lookup.composePaths });
+        return;
+      }
+      const result = await loadGithubCompose(lookup, lookup.preferred);
+      applyGithubResult(lookup, result);
+    } catch (e) {
+      setGithubError(e instanceof Error ? e.message : t('github_importFailed'));
+    } finally {
+      setGithubBusy(false);
+    }
+  }
+
+  async function importGithubChoice(path: string) {
+    if (!githubChoices || githubBusy) return;
+    setGithubBusy(true);
+    setGithubError(null);
+    try {
+      const result = await loadGithubCompose(githubChoices.lookup, path);
+      applyGithubResult(githubChoices.lookup, result);
+    } catch (e) {
+      setGithubError(e instanceof Error ? e.message : t('github_importFailed'));
+    } finally {
+      setGithubBusy(false);
+    }
+  }
 
   function addEnvVar() {
     setEnvVars((prev) => [...prev, { key: '', value: '', isSecret: false }]);
@@ -106,6 +176,27 @@ export default function CreateStackScreen() {
         automaticallyAdjustKeyboardInsets
       >
       <Stack.Screen options={{ title: t('stack_createTitle') }} />
+
+      {sourceLabel ? (
+        <View style={styles.sourceBanner}>
+          <Icon name="github" size={15} color={colors.accent} />
+          <Text style={styles.sourceBannerText}>{t('stack_fromSource', { source: sourceLabel })}</Text>
+        </View>
+      ) : null}
+
+      <Button
+        label={t('github_import')}
+        icon="github"
+        small
+        variant="secondary"
+        onPress={() => {
+          setGithubError(null);
+          setGithubChoices(null);
+          setGithubOpen(true);
+        }}
+        style={styles.importButton}
+        testID="github-import"
+      />
 
       <View style={styles.field}>
         <Text style={styles.label}>{t('stack_name')}</Text>
@@ -222,6 +313,74 @@ export default function CreateStackScreen() {
         testID="stack-create-button"
       />
       </ScrollView>
+
+      <Modal
+        visible={githubOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!githubBusy) resetGithubDialog();
+        }}
+      >
+        <Pressable
+          style={styles.modalBackdrop}
+          onPress={() => {
+            if (!githubBusy) resetGithubDialog();
+          }}
+        >
+          <Pressable style={styles.modalCard} onPress={() => {}}>
+            <Text style={styles.modalTitle}>{t('github_importTitle')}</Text>
+            <Text style={styles.modalHint}>{t('github_importHint')}</Text>
+            <TextInput
+              style={styles.modalInput}
+              value={githubUrl}
+              onChangeText={setGithubUrl}
+              placeholder={t('github_urlPlaceholder')}
+              placeholderTextColor={colors.textDim}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="url"
+              editable={!githubBusy}
+              onSubmitEditing={() => void lookupGithub()}
+              testID="github-url"
+            />
+            {githubChoices ? (
+              <View style={styles.modalChoices}>
+                <Text style={styles.modalHint}>{t('github_chooseHint')}</Text>
+                {githubChoices.paths.map((path) => (
+                  <Button
+                    key={path}
+                    label={path}
+                    small
+                    variant="secondary"
+                    disabled={githubBusy}
+                    onPress={() => void importGithubChoice(path)}
+                  />
+                ))}
+              </View>
+            ) : null}
+            {githubError ? <Text style={styles.modalError}>{githubError}</Text> : null}
+            <View style={styles.modalActions}>
+              <Button
+                label={t('common_cancel')}
+                variant="secondary"
+                small
+                disabled={githubBusy}
+                onPress={resetGithubDialog}
+              />
+              <Button
+                label={githubBusy ? t('github_loading') : t('github_find')}
+                icon="github"
+                small
+                loading={githubBusy}
+                disabled={githubBusy}
+                onPress={() => void lookupGithub()}
+                testID="github-find"
+              />
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </KeyboardAvoidingView>
   );
 }
@@ -288,4 +447,49 @@ const makeStyles = (colors: Palette) =>
   },
   toggleLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   toggleLabel: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  sourceBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  sourceBannerText: { color: colors.textDim, fontSize: 12, flex: 1 },
+  importButton: { alignSelf: 'flex-start', marginTop: 10 },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: colors.overlay,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 420,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 18,
+    gap: 10,
+  },
+  modalTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
+  modalHint: { color: colors.textDim, fontSize: 12, lineHeight: 18 },
+  modalInput: {
+    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    color: colors.text,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 13,
+  },
+  modalChoices: { gap: 8 },
+  modalError: { color: colors.red, fontSize: 12, lineHeight: 18 },
+  modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 4 },
 });
