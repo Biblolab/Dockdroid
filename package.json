@@ -1,6 +1,6 @@
 {
   "name": "dockdroid",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "main": "expo-router/entry",
   "dependencies": {
     "@fressh/react-native-xtermjs-webview": "^0.0.8",

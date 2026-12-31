@@ -1,0 +1,1 @@
+1.8.1: compact template rows; search and filters scroll with the list; smaller Stacks/Templates tabs.
