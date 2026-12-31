@@ -57,6 +57,7 @@ export const glyphs = {
   link: '\u{f0337}', // 󰌷
   'shield-check': '\u{f0565}', // 󰕥
   chevronUp: '\u{f0143}', // 󰅃
+  pencil: '\u{f03eb}', // 󰏫
 } as const;
 
 export type IconName = keyof typeof glyphs;

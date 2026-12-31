@@ -197,12 +197,75 @@ export class DockhandClient {
 
   /** Henter rå .env-filinnhold for en stack. */
   async getStackEnvRaw(name: string): Promise<string> {
+    const info = await this.getStackEnvRawFile(name);
+    return info.content;
+  }
+
+  /** Rå .env-fil med hash for konfliktdeteksjon ved lagring. */
+  async getStackEnvRawFile(name: string): Promise<{ content: string; hash: string | null; noEnvFile: boolean }> {
     const data = await this.request<unknown>(`/api/stacks/${encodeURIComponent(name)}/env/raw`);
-    return (data && typeof data === 'object' && 'content' in data && typeof data.content === 'string')
-      ? data.content
-      : typeof data === 'string'
-        ? data
-        : '';
+    if (typeof data === 'string') return { content: data, hash: null, noEnvFile: false };
+    if (data && typeof data === 'object') {
+      const o = data as Record<string, unknown>;
+      return {
+        content: typeof o.content === 'string' ? o.content : '',
+        hash: typeof o.hash === 'string' ? o.hash : null,
+        noEnvFile: o.noEnvFile === true,
+      };
+    }
+    return { content: '', hash: null, noEnvFile: false };
+  }
+
+  /** Henter compose-innhold og hash for en stack (til redigering). */
+  async getStackCompose(name: string): Promise<{ content: string; hash: string | null }> {
+    const data = await this.request<unknown>(`/api/stacks/${encodeURIComponent(name)}/compose`);
+    if (data && typeof data === 'object') {
+      const o = data as Record<string, unknown>;
+      return {
+        content: typeof o.content === 'string' ? o.content : '',
+        hash: typeof o.hash === 'string' ? o.hash : null,
+      };
+    }
+    return { content: '', hash: null };
+  }
+
+  /** Lagrer compose-innhold; expectedHash gir 409 hvis filen er endret siden den ble lest. */
+  async saveStackCompose(name: string, content: string, opts?: { expectedHash?: string | null }): Promise<string | null> {
+    const res = await this.request<{ success?: boolean; hash?: string; error?: string }>(
+      `/api/stacks/${encodeURIComponent(name)}/compose`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({
+          content,
+          ...(opts?.expectedHash ? { expectedHash: opts.expectedHash } : {}),
+          restart: false,
+        }),
+        timeoutMs: 120000,
+      },
+    );
+    if (res && res.success === false) {
+      throw new ApiError(0, res.error || translate(getCurrentLang(), 'stack_editFailed'));
+    }
+    return typeof res?.hash === 'string' ? res.hash : null;
+  }
+
+  /** Lagrer rå .env-fil; tomt innhold sletter filen. */
+  async saveStackEnvRaw(name: string, content: string, opts?: { expectedHash?: string | null }): Promise<string | null> {
+    const res = await this.request<{ success?: boolean; hash?: string; error?: string; conflict?: string }>(
+      `/api/stacks/${encodeURIComponent(name)}/env/raw`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({
+          content,
+          ...(opts?.expectedHash ? { expectedHash: opts.expectedHash } : {}),
+        }),
+        timeoutMs: 120000,
+      },
+    );
+    if (res && res.success === false) {
+      throw new ApiError(0, res.error || translate(getCurrentLang(), 'stack_editFailed'));
+    }
+    return typeof res?.hash === 'string' ? res.hash : null;
   }
 
   /** Redeployer en stack (pull + recreate). */

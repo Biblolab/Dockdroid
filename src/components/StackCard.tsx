@@ -23,6 +23,7 @@ interface Props {
   busy: boolean;
   onToggle: () => void;
   onDeploy: () => void;
+  onEdit?: () => void;
   onRestart: () => void;
   onDelete: () => void;
   /** Summerte ressurser for stacken (CPU/minne) fra Dockhand, hvis tilgjengelig. */
@@ -42,7 +43,7 @@ const healthIcons: Record<string, IconName> = {
   starting: 'refresh',
 };
 
-export function StackCard({ stack, expanded, busy, onToggle, onDeploy, onRestart, onDelete, stats }: Props) {
+export function StackCard({ stack, expanded, busy, onToggle, onDeploy, onEdit, onRestart, onDelete, stats }: Props) {
   const { t, lang, client } = useSettings();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -190,6 +191,17 @@ export function StackCard({ stack, expanded, busy, onToggle, onDeploy, onRestart
           onPress={onDeploy}
           testID={`deploy-${stack.name}`}
         />
+        {onEdit ? (
+          <Button
+            label={t('stack_edit')}
+            icon="pencil"
+            variant="secondary"
+            small
+            disabled={busy}
+            onPress={onEdit}
+            testID={`edit-${stack.name}`}
+          />
+        ) : null}
         <Button
           label={t('stack_restart')}
           icon="restart"

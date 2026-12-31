@@ -354,6 +354,21 @@ const en = {
   settings_save: 'Save',
   settings_pangolinSaved: 'Pangolin headers saved',
   settings_pangolinSavedMessage: 'New requests use the updated headers.',
+  // Editing existing stacks
+  stack_edit: 'Edit',
+  stack_editTitle: 'Edit stack',
+  stack_editLoading: 'Loading stack files …',
+  stack_editLoadFailed: 'Could not load the stack files.',
+  stack_editEnvRaw: 'Raw .env file',
+  stack_editEnvRawHint: 'Edit KEY=value lines directly. Values marked as secret in Dockhand are stored separately and are not shown here.',
+  stack_editRedeploy: 'Redeploy after saving',
+  stack_editSave: 'Save',
+  stack_editSaved: 'Stack saved',
+  stack_editSavedMessage: 'The changes were saved.',
+  stack_editDeployFailed: 'Saved, but deploy failed: {message}',
+  stack_editConflict: 'The stack files changed on the server since they were loaded. Reload and try again.',
+  stack_editReload: 'Reload',
+  stack_editFailed: 'Failed to save the stack.',
 } as const;
 
 export type TransKey = keyof typeof en;
@@ -688,6 +703,21 @@ const nb: Record<TransKey, string> = {
   settings_save: 'Lagre',
   settings_pangolinSaved: 'Pangolin-headere lagret',
   settings_pangolinSavedMessage: 'Nye kall bruker de oppdaterte headerne.',
+  // Editing existing stacks
+  stack_edit: 'Rediger',
+  stack_editTitle: 'Rediger stack',
+  stack_editLoading: 'Laster stackfiler …',
+  stack_editLoadFailed: 'Kunne ikke laste stackfilene.',
+  stack_editEnvRaw: 'Rå .env-fil',
+  stack_editEnvRawHint: 'Rediger KEY=value-linjer direkte. Verdier markert som hemmelige i Dockhand lagres separat og vises ikke her.',
+  stack_editRedeploy: 'Publiser på nytt etter lagring',
+  stack_editSave: 'Lagre',
+  stack_editSaved: 'Stack lagret',
+  stack_editSavedMessage: 'Endringene ble lagret.',
+  stack_editDeployFailed: 'Lagret, men deploy feilet: {message}',
+  stack_editConflict: 'Stackfilene ble endret på serveren siden de ble lastet. Last inn på nytt og prøv igjen.',
+  stack_editReload: 'Last inn på nytt',
+  stack_editFailed: 'Kunne ikke lagre stacken.',
 };
 
 const es: Record<TransKey, string> = {
@@ -998,6 +1028,21 @@ const es: Record<TransKey, string> = {
   settings_save: 'Guardar',
   settings_pangolinSaved: 'Cabeceras de Pangolin guardadas',
   settings_pangolinSavedMessage: 'Las nuevas peticiones usan las cabeceras actualizadas.',
+  // Editing existing stacks
+  stack_edit: 'Editar',
+  stack_editTitle: 'Editar stack',
+  stack_editLoading: 'Cargando archivos del stack …',
+  stack_editLoadFailed: 'No se pudieron cargar los archivos del stack.',
+  stack_editEnvRaw: 'Archivo .env sin procesar',
+  stack_editEnvRawHint: 'Edita las líneas KEY=value directamente. Los valores marcados como secretos en Dockhand se guardan aparte y no se muestran aquí.',
+  stack_editRedeploy: 'Volver a desplegar al guardar',
+  stack_editSave: 'Guardar',
+  stack_editSaved: 'Stack guardado',
+  stack_editSavedMessage: 'Los cambios se guardaron.',
+  stack_editDeployFailed: 'Guardado, pero el despliegue falló: {message}',
+  stack_editConflict: 'Los archivos del stack cambiaron en el servidor desde que se cargaron. Recarga e inténtalo de nuevo.',
+  stack_editReload: 'Recargar',
+  stack_editFailed: 'No se pudo guardar el stack.',
 };
 const fr: Record<TransKey, string> = {
   connect_subtitle: "Connectez-vous à votre propre serveur Dockhand pour gérer et mettre à jour les conteneurs.",
@@ -1307,6 +1352,21 @@ const fr: Record<TransKey, string> = {
   settings_save: 'Enregistrer',
   settings_pangolinSaved: 'En-têtes Pangolin enregistrés',
   settings_pangolinSavedMessage: 'Les nouvelles requêtes utilisent les en-têtes mis à jour.',
+  // Editing existing stacks
+  stack_edit: 'Modifier',
+  stack_editTitle: 'Modifier la stack',
+  stack_editLoading: 'Chargement des fichiers de la stack …',
+  stack_editLoadFailed: 'Impossible de charger les fichiers de la stack.',
+  stack_editEnvRaw: 'Fichier .env brut',
+  stack_editEnvRawHint: 'Modifiez directement les lignes KEY=value. Les valeurs marquées comme secrètes dans Dockhand sont stockées séparément et ne sont pas affichées ici.',
+  stack_editRedeploy: 'Redéployer après enregistrement',
+  stack_editSave: 'Enregistrer',
+  stack_editSaved: 'Stack enregistrée',
+  stack_editSavedMessage: 'Les modifications ont été enregistrées.',
+  stack_editDeployFailed: 'Enregistré, mais le déploiement a échoué : {message}',
+  stack_editConflict: 'Les fichiers de la stack ont changé sur le serveur depuis leur chargement. Rechargez et réessayez.',
+  stack_editReload: 'Recharger',
+  stack_editFailed: 'Impossible d’enregistrer la stack.',
 };
 export { en, nb };
 

@@ -288,6 +288,9 @@ export default function StacksScreen() {
             busy={busyName === item.name}
             onToggle={() => toggleExpanded(item.name)}
             onDeploy={() => openDeployModal(item.name)}
+            onEdit={() =>
+              router.push({ pathname: '/edit-stack', params: { name: item.name } })
+            }
             onRestart={() => confirmRestart(item.name)}
             onDelete={() => setDeleteTarget(item)}
           />
