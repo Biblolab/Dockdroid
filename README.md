@@ -94,7 +94,7 @@ and no telemetry**; your usage is never tracked.
 
 - **GitHub Releases**: Download prebuilt `.apk` files directly from the [Releases](https://github.com/Biblolab/Dockdroid/releases) tab.
 - **Obtainium**: Install and auto-update via [Obtainium](https://github.com/ImranR98/Obtainium) – tap
-  [this link](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/Biblolab/Dockdroid)
+  [this link](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FBiblolab%2FDockdroid)
   to add Dockdroid to Obtainium, or add `https://github.com/Biblolab/Dockdroid` manually.
 - **Automated CI/CD**: Every push to `master` and every version tag runs a full test suite and builds a release APK automatically via GitHub Actions.
 - **Testing unreleased work**: open **Actions → Build Android APK → Run workflow**, pick a branch and download the `dockmobile-apk` artifact. Branch runs never create a release.
