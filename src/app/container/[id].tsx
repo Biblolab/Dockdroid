@@ -297,6 +297,19 @@ export default function ContainerDetailScreen() {
         testID="detail-exec"
       />
       <Button
+        label={t('terminal_title')}
+        icon="terminal"
+        variant="secondary"
+        style={{ marginTop: 8 }}
+        onPress={() =>
+          router.push({
+            pathname: '/terminal/[id]',
+            params: { id: container.id, name: container.name },
+          })
+        }
+        testID="detail-terminal"
+      />
+      <Button
         label={t('detail_viewLogs')}
         icon="terminal"
         variant="secondary"

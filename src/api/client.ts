@@ -465,6 +465,21 @@ export class DockhandClient {
     });
   }
 
+  /** Tilgjengelige skall i containeren (for interaktiv terminal). */
+  async getContainerShells(id: string): Promise<{ defaultShell: string; shells: string[] }> {
+    try {
+      const data = await this.request<unknown>(`/api/containers/${encodeURIComponent(id)}/shells`);
+      const o = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
+      const shells = Array.isArray(o.shells)
+        ? o.shells.filter((x): x is string => typeof x === 'string' && x.length > 0)
+        : [];
+      const def = typeof o.defaultShell === 'string' && o.defaultShell ? o.defaultShell : shells[0] || '/bin/sh';
+      return { defaultShell: def, shells: shells.length ? shells : [def] };
+    } catch {
+      return { defaultShell: '/bin/sh', shells: ['/bin/sh'] };
+    }
+  }
+
   /** Kjør en kort kommando i containeren og få stdout/stderr/exitkode tilbake. */
   async runContainerCommand(
     id: string,

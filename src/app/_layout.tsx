@@ -75,6 +75,7 @@ function RootNavigator() {
         <Stack.Screen name="edit-stack" options={{ title: t('stack_editTitle') }} />
         <Stack.Screen name="files/[id]" options={{ title: t('files_title') }} />
         <Stack.Screen name="exec/[id]" options={{ title: t('exec_title') }} />
+        <Stack.Screen name="terminal/[id]" options={{ title: t('terminal_title') }} />
         <Stack.Screen name="activity" options={{ title: t('nav_activity') }} />
       </Stack>
     </>

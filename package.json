@@ -3,6 +3,7 @@
   "version": "1.6.5",
   "main": "expo-router/entry",
   "dependencies": {
+    "@fressh/react-native-xtermjs-webview": "^0.0.8",
     "expo": "~57.0.30",
     "expo-constants": "~57.0.22",
     "expo-document-picker": "~57.0.3",
@@ -22,6 +23,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.2.2",
+    "@xterm/xterm": "^6.0.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~57.0.2",
     "typescript": "~6.0.3"

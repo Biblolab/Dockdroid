@@ -427,6 +427,15 @@ const en = {
   automate_runFailed: 'The run failed.',
   automate_backupFailed: 'Backup failed.',
   automate_toggleFailed: 'Could not change the schedule.',
+  // Interactive terminal
+  terminal_title: 'Terminal',
+  terminal_connecting: 'Connecting to the container …',
+  terminal_connected: 'Connected',
+  terminal_disconnected: 'Disconnected',
+  terminal_connectFailed: 'Connection failed. Check the container is running and that Pangolin lets /api/* reach Dockhand.',
+  terminal_reconnect: 'Reconnect',
+  terminal_sessionEnded: 'Session ended.',
+  terminal_error: 'Terminal error',
 } as const;
 
 export type TransKey = keyof typeof en;
@@ -834,6 +843,15 @@ const nb: Record<TransKey, string> = {
   automate_runFailed: 'Kjøringen feilet.',
   automate_backupFailed: 'Sikkerhetskopien feilet.',
   automate_toggleFailed: 'Kunne ikke endre timeplanen.',
+  // Interactive terminal
+  terminal_title: 'Terminal',
+  terminal_connecting: 'Kobler til containeren …',
+  terminal_connected: 'Tilkoblet',
+  terminal_disconnected: 'Frakoblet',
+  terminal_connectFailed: 'Tilkobling feilet. Sjekk at containeren kjører og at Pangolin slipper /api/* til Dockhand.',
+  terminal_reconnect: 'Koble til på nytt',
+  terminal_sessionEnded: 'Økten er avsluttet.',
+  terminal_error: 'Terminalfeil',
 };
 
 const es: Record<TransKey, string> = {
@@ -1217,6 +1235,15 @@ const es: Record<TransKey, string> = {
   automate_runFailed: 'La ejecución falló.',
   automate_backupFailed: 'La copia falló.',
   automate_toggleFailed: 'No se pudo cambiar la programación.',
+  // Interactive terminal
+  terminal_title: 'Terminal',
+  terminal_connecting: 'Conectando al contenedor …',
+  terminal_connected: 'Conectado',
+  terminal_disconnected: 'Desconectado',
+  terminal_connectFailed: 'Error de conexión. Comprueba que el contenedor esté en ejecución y que Pangolin permita que /api/* llegue a Dockhand.',
+  terminal_reconnect: 'Reconectar',
+  terminal_sessionEnded: 'Sesión finalizada.',
+  terminal_error: 'Error de terminal',
 };
 const fr: Record<TransKey, string> = {
   connect_subtitle: "Connectez-vous à votre propre serveur Dockhand pour gérer et mettre à jour les conteneurs.",
@@ -1599,6 +1626,15 @@ const fr: Record<TransKey, string> = {
   automate_runFailed: 'L’exécution a échoué.',
   automate_backupFailed: 'La sauvegarde a échoué.',
   automate_toggleFailed: 'Impossible de modifier la planification.',
+  // Interactive terminal
+  terminal_title: 'Terminal',
+  terminal_connecting: 'Connexion au conteneur …',
+  terminal_connected: 'Connecté',
+  terminal_disconnected: 'Déconnecté',
+  terminal_connectFailed: 'Échec de la connexion. Vérifiez que le conteneur tourne et que Pangolin laisse /api/* atteindre Dockhand.',
+  terminal_reconnect: 'Reconnecter',
+  terminal_sessionEnded: 'Session terminée.',
+  terminal_error: 'Erreur du terminal',
 };
 export { en, nb };
 
