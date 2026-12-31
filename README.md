@@ -12,10 +12,10 @@ fast and simple for daily use, with one focus: **keeping your containers updated
 > container files and terminal access, a one-shot command runner, and an
 > Automations tab for Git stacks/schedules/backups.
 
-Dockdroid is a personal project, shaped around my own needs for managing Dockhand
-on Android. Feedback and suggestions are always welcome – if you have an idea or
-spot something that could be better, please open an issue. The app has **no ads
-and no telemetry**; your usage is never tracked.
+Dockdroid is built for fast, everyday Docker management from your phone. Feedback
+and suggestions are always welcome – if you have an idea or spot something that
+could be better, please open an issue. The app has **no ads and no telemetry**;
+your usage is never tracked.
 
 > **Note:** This is a third-party project, not made by Finsys/Dockhand. The app
 > talks to Dockhand's public REST API (documented at
