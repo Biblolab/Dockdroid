@@ -1,4 +1,7 @@
-export const CHANGELOG = `1.7.0
+export const CHANGELOG = `1.7.1
+- Removed the Pangolin access-token fields again: use a Pangolin access rule (bypass on api/*) instead.
+
+1.7.0
 - New Automations tab: sync/deploy Git stacks, toggle or run schedules, and run or stop backups.
 - Stack editing: edit compose and raw .env with conflict detection, optional redeploy.
 - Container files: browse, edit text, upload, download and delete entries.

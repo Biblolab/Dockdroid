@@ -31,8 +31,6 @@ export default function ConnectScreen() {
   const router = useRouter();
   const [url, setUrl] = useState('');
   const [token, setToken] = useState('');
-  const [pangolinTokenId, setPangolinTokenId] = useState('');
-  const [pangolinToken, setPangolinToken] = useState('');
   const [busy, setBusy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [allowInsecure, setAllowInsecure] = useState(false);
@@ -47,7 +45,7 @@ export default function ConnectScreen() {
     }
     setBusy(true);
     try {
-      await connect(url, token, undefined, pangolinTokenId, pangolinToken);
+      await connect(url, token);
       router.replace('/');
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
@@ -135,36 +133,6 @@ export default function ConnectScreen() {
             />
           </View>
           <Text style={styles.hint}>{t('connect_tokenHint')}</Text>
-
-          <Text style={styles.label}>{t('connect_pangolinTitle')}</Text>
-          <View style={styles.inputWrap}>
-            <Icon name="shield-check" size={17} color={colors.textDim} style={styles.inputIcon} />
-            <TextInput
-              style={styles.input}
-              value={pangolinTokenId}
-              onChangeText={setPangolinTokenId}
-              placeholder={t('connect_pangolinId')}
-              placeholderTextColor={colors.textDim}
-              autoCapitalize="none"
-              autoCorrect={false}
-              testID="pangolin-token-id"
-            />
-          </View>
-          <View style={styles.inputWrap}>
-            <Icon name="key" size={17} color={colors.textDim} style={styles.inputIcon} />
-            <TextInput
-              style={styles.input}
-              value={pangolinToken}
-              onChangeText={setPangolinToken}
-              placeholder={t('connect_pangolinToken')}
-              placeholderTextColor={colors.textDim}
-              autoCapitalize="none"
-              autoCorrect={false}
-              secureTextEntry
-              testID="pangolin-token"
-            />
-          </View>
-          <Text style={styles.hint}>{t('connect_pangolinHint')}</Text>
 
           {shownError ? <ErrorBanner message={shownError} /> : null}
 

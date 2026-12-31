@@ -96,9 +96,6 @@ export interface ConnectionSettings {
   token: string;
   envId: string | null;
   envName: string | null;
-  /** Valgfri Pangolin resource access token (P-Access-Token-Id / P-Access-Token). */
-  pangolinTokenId?: string | null;
-  pangolinToken?: string | null;
 }
 
 export type ConnectionStatus = 'loading' | 'disconnected' | 'connected';

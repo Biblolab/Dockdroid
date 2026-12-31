@@ -27,9 +27,6 @@ export interface DockhandClientOptions {
   envId?: string | null;
   /** Timeout i ms per kall (default 20s). */
   timeoutMs?: number;
-  /** Valgfrie Pangolin access-token-headere, for Dockhand bak Pangolin uten bypass-regel. */
-  pangolinTokenId?: string | null;
-  pangolinToken?: string | null;
 }
 
 export class DockhandClient {
@@ -37,16 +34,12 @@ export class DockhandClient {
   private token: string;
   private envId: string | null;
   private timeoutMs: number;
-  private pangolinTokenId: string | null;
-  private pangolinToken: string | null;
 
   constructor(opts: DockhandClientOptions) {
     this.baseUrl = opts.baseUrl.replace(/\/+$/, '');
     this.token = opts.token.trim();
     this.envId = opts.envId ?? null;
     this.timeoutMs = opts.timeoutMs ?? 20000;
-    this.pangolinTokenId = opts.pangolinTokenId?.trim() || null;
-    this.pangolinToken = opts.pangolinToken?.trim() || null;
   }
 
   withEnv(envId: string | null): DockhandClient {
@@ -55,20 +48,13 @@ export class DockhandClient {
       token: this.token,
       envId,
       timeoutMs: this.timeoutMs,
-      pangolinTokenId: this.pangolinTokenId,
-      pangolinToken: this.pangolinToken,
     });
     return c;
   }
 
-  /** Auth-headere for REST og WebSocket (Authorization + eventuelle Pangolin-headere). */
+  /** Auth-headere for REST og WebSocket. */
   getAuthHeaders(): Record<string, string> {
-    const headers: Record<string, string> = { Authorization: `Bearer ${this.token}` };
-    if (this.pangolinTokenId && this.pangolinToken) {
-      headers['P-Access-Token-Id'] = this.pangolinTokenId;
-      headers['P-Access-Token'] = this.pangolinToken;
-    }
-    return headers;
+    return { Authorization: `Bearer ${this.token}` };
   }
 
   getBaseUrl(): string {

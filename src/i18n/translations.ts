@@ -344,16 +344,6 @@ const en = {
   activity_count_one: "1 event",
   activity_count_other: "{n} events",
 
-  // Pangolin access tokens
-  connect_pangolinTitle: 'Pangolin access token (optional)',
-  connect_pangolinId: 'Token ID',
-  connect_pangolinToken: 'Access token',
-  connect_pangolinHint: 'Only if Dockhand sits behind Pangolin and you authenticate with a resource access token instead of a bypass rule.',
-  settings_pangolin: 'Pangolin access',
-  settings_pangolinNote: 'Optional headers sent on every request (P-Access-Token-Id / P-Access-Token). Leave both empty to remove them.',
-  settings_save: 'Save',
-  settings_pangolinSaved: 'Pangolin headers saved',
-  settings_pangolinSavedMessage: 'New requests use the updated headers.',
   // Editing existing stacks
   stack_edit: 'Edit',
   stack_editTitle: 'Edit stack',
@@ -760,16 +750,6 @@ const nb: Record<TransKey, string> = {
   activity_count_one: "1 hendelse",
   activity_count_other: "{n} hendelser",
 
-  // Pangolin access tokens
-  connect_pangolinTitle: 'Pangolin access-token (valgfri)',
-  connect_pangolinId: 'Token-ID',
-  connect_pangolinToken: 'Access-token',
-  connect_pangolinHint: 'Bare nødvendig når Dockhand ligger bak Pangolin og du autentiserer med en resource access-token i stedet for en bypass-regel.',
-  settings_pangolin: 'Pangolin-tilgang',
-  settings_pangolinNote: 'Valgfrie headere som sendes på hvert kall (P-Access-Token-Id / P-Access-Token). La begge stå tomme for å fjerne dem.',
-  settings_save: 'Lagre',
-  settings_pangolinSaved: 'Pangolin-headere lagret',
-  settings_pangolinSavedMessage: 'Nye kall bruker de oppdaterte headerne.',
   // Editing existing stacks
   stack_edit: 'Rediger',
   stack_editTitle: 'Rediger stack',
@@ -1152,16 +1132,6 @@ const es: Record<TransKey, string> = {
   activity_count_one: "1 evento",
   activity_count_other: "{n} eventos",
 
-  // Pangolin access tokens
-  connect_pangolinTitle: 'Token de acceso de Pangolin (opcional)',
-  connect_pangolinId: 'ID del token',
-  connect_pangolinToken: 'Token de acceso',
-  connect_pangolinHint: 'Solo si Dockhand está detrás de Pangolin y te autenticas con un token de acceso al recurso en lugar de una regla de bypass.',
-  settings_pangolin: 'Acceso a Pangolin',
-  settings_pangolinNote: 'Cabeceras opcionales enviadas en cada petición (P-Access-Token-Id / P-Access-Token). Déjalas vacías para quitarlas.',
-  settings_save: 'Guardar',
-  settings_pangolinSaved: 'Cabeceras de Pangolin guardadas',
-  settings_pangolinSavedMessage: 'Las nuevas peticiones usan las cabeceras actualizadas.',
   // Editing existing stacks
   stack_edit: 'Editar',
   stack_editTitle: 'Editar stack',
@@ -1543,16 +1513,6 @@ const fr: Record<TransKey, string> = {
   activity_count_one: "1 événement",
   activity_count_other: "{n} événements",
 
-  // Pangolin access tokens
-  connect_pangolinTitle: 'Jeton d’accès Pangolin (facultatif)',
-  connect_pangolinId: 'ID du jeton',
-  connect_pangolinToken: 'Jeton d’accès',
-  connect_pangolinHint: 'Nécessaire uniquement si Dockhand est derrière Pangolin et que vous vous authentifiez avec un jeton d’accès de ressource au lieu d’une règle de contournement.',
-  settings_pangolin: 'Accès Pangolin',
-  settings_pangolinNote: 'En-têtes facultatifs envoyés à chaque requête (P-Access-Token-Id / P-Access-Token). Laissez les deux vides pour les supprimer.',
-  settings_save: 'Enregistrer',
-  settings_pangolinSaved: 'En-têtes Pangolin enregistrés',
-  settings_pangolinSavedMessage: 'Les nouvelles requêtes utilisent les en-têtes mis à jour.',
   // Editing existing stacks
   stack_edit: 'Modifier',
   stack_editTitle: 'Modifier la stack',

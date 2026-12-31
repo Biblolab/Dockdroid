@@ -1,0 +1,1 @@
+1.7.1: removed the Pangolin access-token fields; use a Pangolin access rule for Dockhand.

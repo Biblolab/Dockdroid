@@ -9,8 +9,8 @@ fast and simple for daily use, with one focus: **keeping your containers updated
 
 > **Fork note:** Dockdroid is a fork of [DockMobile](https://github.com/flugheim/dockmobile)
 > by Kenneth Flugheim (MIT). It keeps the original base and adds stack editing,
-> container files and terminal access, a one-shot command runner, an Automations
-> tab for Git stacks/schedules/backups, and optional Pangolin access-token headers.
+> container files and terminal access, a one-shot command runner, and an
+> Automations tab for Git stacks/schedules/backups.
 
 Dockdroid is a personal project, shaped around my own needs for managing Dockhand
 on Android. Feedback and suggestions are always welcome – if you have an idea or
@@ -49,7 +49,6 @@ and no telemetry**; your usage is never tracked.
 - **Terminal**: Interactive shell per container using xterm.js in a WebView, wired to Dockhand's exec WebSocket with shell detection.
 - **Quick commands**: Run a short one-shot command in a container and inspect stdout, stderr and exit code.
 - **Automations**: Git stack list with sync/deploy, schedule list with toggle/run, and backup configs with manual run and stop.
-- **Pangolin access tokens**: Optional `P-Access-Token-Id` / `P-Access-Token` fields on connect and settings, so a Dockhand behind Pangolin can stay locked without an `api/*` bypass.
 - **Themes**: Nine built-in color palettes – Tokyo Night, Dracula, Nord, Catppuccin Mocha, Gruvbox Dark, One Dark, Rosé Pine, Kanagawa and Dockdroid.
 - **Encrypted credentials**: API tokens are securely stored on your device (Android Keystore via `expo-secure-store`).
 - **Localization**: English, Norwegian (Bokmål), Spanish and French, with automatic system language detection or manual override in settings.
