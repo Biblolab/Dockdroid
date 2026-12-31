@@ -1,5 +1,5 @@
 {
-  "name": "dockhand-app",
+  "name": "dockdroid",
   "version": "1.6.5",
   "main": "expo-router/entry",
   "dependencies": {

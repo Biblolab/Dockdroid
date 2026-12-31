@@ -101,9 +101,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'no.flugheim.dockmobile'
+    namespace 'com.biblolab.dockdroid'
     defaultConfig {
-        applicationId 'no.flugheim.dockmobile'
+        applicationId 'com.biblolab.dockdroid'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode expoApp.android.versionCode as Integer
@@ -122,7 +122,7 @@ android {
             if (System.getenv('KEYSTORE_FILE')) {
                 storeFile file(System.getenv('KEYSTORE_FILE'))
                 storePassword System.getenv('KEYSTORE_PASSWORD')
-                keyAlias System.getenv('KEY_ALIAS') ?: 'dockmobile'
+                keyAlias System.getenv('KEY_ALIAS') ?: 'dockdroid'
                 keyPassword System.getenv('KEYSTORE_PASSWORD')
                 storeType 'PKCS12'
                 v1SigningEnabled true

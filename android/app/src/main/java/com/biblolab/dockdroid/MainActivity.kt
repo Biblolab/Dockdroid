@@ -1,4 +1,4 @@
-package no.flugheim.dockmobile
+package com.biblolab.dockdroid
 
 import android.os.Build
 import android.os.Bundle

@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "DockMobile",
-    "slug": "dockhand-app",
+    "name": "Dockdroid",
+    "slug": "dockdroid",
     "version": "1.6.5",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,7 +10,7 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "no.flugheim.dockmobile",
+      "package": "com.biblolab.dockdroid",
       "versionCode": 10605,
       "adaptiveIcon": {
         "backgroundColor": "#0B1D3A",
@@ -30,11 +30,7 @@
       "./plugins/withCleartextTraffic"
     ],
     "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "b06ee1c2-474a-44d0-ab6b-ff9cfb9f73ea"
-      }
-    },
-    "owner": "flugheim"
+      "router": {}
+    }
   }
 }
