@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useDialog } from '../../components/Dialog';
@@ -34,11 +34,6 @@ export default function SettingsScreen() {
   const [testing, setTesting] = useState(false);
   const [pangolinId, setPangolinId] = useState(settings?.pangolinTokenId ?? '');
   const [pangolinToken, setPangolinToken] = useState(settings?.pangolinToken ?? '');
-
-  useEffect(() => {
-    setPangolinId(settings?.pangolinTokenId ?? '');
-    setPangolinToken(settings?.pangolinToken ?? '');
-  }, [settings?.pangolinTokenId, settings?.pangolinToken]);
 
   async function savePangolin() {
     await setPangolinTokens(pangolinId, pangolinToken);

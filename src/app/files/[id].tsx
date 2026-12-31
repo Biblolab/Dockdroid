@@ -35,6 +35,10 @@ function parentPath(path: string): string {
   return idx <= 0 ? '/' : trimmed.slice(0, idx);
 }
 
+function downloadDestination(name: string): File {
+  return new File(Paths.cache, `${Date.now()}-${name}`);
+}
+
 function baseName(path: string): string {
   const trimmed = path.replace(/\/+$/, '');
   const idx = trimmed.lastIndexOf('/');
@@ -91,7 +95,8 @@ export default function ContainerFilesScreen() {
   );
 
   useEffect(() => {
-    void load('/');
+    const timer = setTimeout(() => void load('/'), 0);
+    return () => clearTimeout(timer);
   }, [load]);
 
   async function openFile(entry: ContainerFileEntry) {
@@ -148,7 +153,7 @@ export default function ContainerFilesScreen() {
         format: 'tar.gz',
       });
       const name = `${baseName(targetPath).replace(/[^a-zA-Z0-9._-]+/g, '_') || 'files'}.tar.gz`;
-      const dest = new File(Paths.cache, `${Date.now()}-${name}`);
+      const dest = downloadDestination(name);
       const file = await File.downloadFileAsync(url, dest, {
         headers: client.getAuthHeaders(),
         idempotent: true,
