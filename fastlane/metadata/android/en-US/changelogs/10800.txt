@@ -1,0 +1,1 @@
+1.8.0: browse and deploy Dockhand app templates inside Stacks; manage template sources; import a public GitHub repo's compose file and env example into Create Stack.
