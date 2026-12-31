@@ -8,7 +8,7 @@
  * normaliseres (se normalize* under).
  */
 
-import type { ActivityEvent, Container, ComposeStack, ContainerExecResult, ContainerFileEntry, ContainerFileListing, ContainerInspect, ContainerStats, DockerImage, DockerNetwork, DockerVolume, DockhandEnvironment, HostInfo, LogLine, PruneResult, StackContainer, StackStats, SystemInfo } from '../types';
+import type { ActivityEvent, BackupConfig, BackupDestination, Container, ComposeStack, ContainerExecResult, ContainerFileEntry, ContainerFileListing, ContainerInspect, ContainerStats, DockerImage, DockerNetwork, DockerVolume, DockhandEnvironment, GitStack, HostInfo, LogLine, PruneResult, Schedule, StackContainer, StackStats, SystemInfo } from '../types';
 import { getCurrentLang, translate } from '../i18n/translations';
 
 export class ApiError extends Error {
@@ -486,6 +486,150 @@ export class DockhandClient {
       stderr: typeof o.stderr === 'string' ? o.stderr : '',
       exitCode: typeof o.exitCode === 'number' ? o.exitCode : Number(o.exitCode) || 0,
     };
+  }
+
+  // ------------------------------------------------------------- git stacks
+
+  async getGitStacks(): Promise<GitStack[]> {
+    const data = await this.request<unknown>('/api/git/stacks');
+    return toArray<any>(data, ['stacks', 'data', 'items']).map((raw) => {
+      const o = raw && typeof raw === 'object' ? (raw as Record<string, any>) : {};
+      const repo = o.repository && typeof o.repository === 'object' ? o.repository : null;
+      return {
+        id: Number(o.id ?? 0),
+        stackName: String(o.stackName ?? o.name ?? ''),
+        branch: typeof o.branch === 'string' ? o.branch : null,
+        composePath: String(o.composePath ?? ''),
+        envFilePath: typeof o.envFilePath === 'string' ? o.envFilePath : null,
+        lastSync: typeof o.lastSync === 'string' ? o.lastSync : null,
+        lastCommit: typeof o.lastCommit === 'string' ? o.lastCommit : null,
+        syncStatus: typeof o.syncStatus === 'string' ? o.syncStatus : null,
+        syncError: typeof o.syncError === 'string' ? o.syncError : null,
+        autoUpdate: o.autoUpdate === true,
+        repository: repo
+          ? {
+              id: Number(repo.id ?? 0),
+              name: String(repo.name ?? ''),
+              url: String(repo.url ?? ''),
+              branch: String(repo.branch ?? ''),
+            }
+          : null,
+      };
+    });
+  }
+
+  async syncGitStack(id: number): Promise<{ success: boolean; error?: string }> {
+    const res = await this.request<{ success?: boolean; error?: string }>(
+      `/api/git/stacks/${id}/sync`,
+      { method: 'POST', timeoutMs: 120000 },
+    );
+    return { success: res?.success !== false, error: res?.error };
+  }
+
+  async deployGitStack(id: number): Promise<{ success: boolean; error?: string; output?: string }> {
+    const res = await this.request<{ success?: boolean; error?: string; output?: string }>(
+      `/api/git/stacks/${id}/deploy`,
+      { method: 'POST', timeoutMs: 600000 },
+    );
+    return { success: res?.success !== false, error: res?.error, output: res?.output };
+  }
+
+  // ------------------------------------------------------------ schedules
+
+  async getSchedules(): Promise<Schedule[]> {
+    const data = await this.request<unknown>('/api/schedules');
+    return toArray<any>(data, ['schedules', 'data', 'items']).map((raw) => {
+      const o = raw && typeof raw === 'object' ? (raw as Record<string, any>) : {};
+      return {
+        id: Number(o.id ?? 0),
+        type: String(o.type ?? ''),
+        name: String(o.name ?? ''),
+        entityName: String(o.entityName ?? ''),
+        description: String(o.description ?? ''),
+        environmentId: typeof o.environmentId === 'number' ? o.environmentId : null,
+        enabled: o.enabled !== false,
+        cronExpression: typeof o.cronExpression === 'string' ? o.cronExpression : null,
+        nextRun: typeof o.nextRun === 'string' ? o.nextRun : null,
+        isSystem: o.isSystem === true,
+      };
+    });
+  }
+
+  async toggleSchedule(type: string, id: number): Promise<{ enabled: boolean | null }> {
+    const res = await this.request<{ success?: boolean; enabled?: boolean; error?: string }>(
+      `/api/schedules/${encodeURIComponent(type)}/${id}/toggle`,
+      { method: 'POST', timeoutMs: 60000 },
+    );
+    if (res && res.success === false) {
+      throw new ApiError(0, res.error || translate(getCurrentLang(), 'actionFailed'));
+    }
+    return { enabled: typeof res?.enabled === 'boolean' ? res.enabled : null };
+  }
+
+  async runSchedule(type: string, id: number): Promise<string> {
+    const res = await this.request<{ success?: boolean; message?: string; error?: string }>(
+      `/api/schedules/${encodeURIComponent(type)}/${id}/run`,
+      { method: 'POST', timeoutMs: 300000 },
+    );
+    if (res && res.success === false) {
+      throw new ApiError(0, res.error || translate(getCurrentLang(), 'automate_runFailed'));
+    }
+    return res?.message || '';
+  }
+
+  // -------------------------------------------------------------- backups
+
+  async getBackupConfigs(): Promise<BackupConfig[]> {
+    const data = await this.request<unknown>('/api/backup/configs');
+    return toArray<any>(data, ['configs', 'data', 'items']).map((raw) => {
+      const o = raw && typeof raw === 'object' ? (raw as Record<string, any>) : {};
+      return {
+        id: Number(o.id ?? 0),
+        type: String(o.type ?? ''),
+        targetName: String(o.targetName ?? ''),
+        environmentId: typeof o.environmentId === 'number' ? o.environmentId : null,
+        destinationId: Number(o.destinationId ?? 0),
+        enabled: o.enabled !== false,
+        schedule: typeof o.schedule === 'string' ? o.schedule : null,
+        lastBackupAt: typeof o.lastBackupAt === 'string' ? o.lastBackupAt : null,
+        lastBackupStatus: typeof o.lastBackupStatus === 'string' ? o.lastBackupStatus : null,
+      };
+    });
+  }
+
+  async getBackupDestinations(): Promise<BackupDestination[]> {
+    const data = await this.request<unknown>('/api/backup/destinations');
+    return toArray<any>(data, ['destinations', 'data', 'items']).map((raw) => {
+      const o = raw && typeof raw === 'object' ? (raw as Record<string, any>) : {};
+      return {
+        id: Number(o.id ?? 0),
+        name: String(o.name ?? ''),
+        repository: String(o.repository ?? ''),
+        lastTestStatus: typeof o.lastTestStatus === 'string' ? o.lastTestStatus : null,
+      };
+    });
+  }
+
+  async runBackupConfig(id: number): Promise<{ status?: string; error?: string }> {
+    const res = await this.request<{ status?: string; error?: string; success?: boolean }>(
+      `/api/backup/configs/${id}/run`,
+      { method: 'POST', timeoutMs: 900000 },
+    );
+    if (res && (res.status === 'error' || res.success === false)) {
+      throw new ApiError(0, res.error || translate(getCurrentLang(), 'automate_backupFailed'));
+    }
+    return res ?? {};
+  }
+
+  async stopBackupConfig(id: number): Promise<boolean> {
+    const res = await this.request<{ success?: boolean; stopped?: boolean; error?: string }>(
+      `/api/backup/configs/${id}/stop`,
+      { method: 'POST', timeoutMs: 60000 },
+    );
+    if (res && res.success === false) {
+      throw new ApiError(0, res.error || translate(getCurrentLang(), 'actionFailed'));
+    }
+    return res?.stopped === true;
   }
 
   /** Trigger en sjekk for tilgjengelige oppdateringer (kjører som jobb). */

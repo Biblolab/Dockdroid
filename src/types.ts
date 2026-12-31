@@ -235,3 +235,56 @@ export interface ContainerExecResult {
   stderr: string;
   exitCode: number;
 }
+
+export interface GitRepositoryInfo {
+  id: number;
+  name: string;
+  url: string;
+  branch: string;
+}
+
+export interface GitStack {
+  id: number;
+  stackName: string;
+  branch: string | null;
+  composePath: string;
+  envFilePath: string | null;
+  lastSync: string | null;
+  lastCommit: string | null;
+  syncStatus: string | null;
+  syncError: string | null;
+  autoUpdate: boolean;
+  repository: GitRepositoryInfo | null;
+}
+
+export interface Schedule {
+  id: number;
+  type: string;
+  name: string;
+  entityName: string;
+  description: string;
+  environmentId: number | null;
+  enabled: boolean;
+  cronExpression: string | null;
+  nextRun: string | null;
+  isSystem: boolean;
+}
+
+export interface BackupConfig {
+  id: number;
+  type: string;
+  targetName: string;
+  environmentId: number | null;
+  destinationId: number;
+  enabled: boolean;
+  schedule: string | null;
+  lastBackupAt: string | null;
+  lastBackupStatus: string | null;
+}
+
+export interface BackupDestination {
+  id: number;
+  name: string;
+  repository: string;
+  lastTestStatus: string | null;
+}
