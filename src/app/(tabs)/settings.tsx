@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useDialog } from '../../components/Dialog';
 import { Button } from '../../components/ui';
@@ -25,12 +25,29 @@ export default function SettingsScreen() {
     setLangChoice,
     themeName,
     setThemeName,
+    setPangolinTokens,
     refreshEnvironments,
   } = useSettings();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const dialog = useDialog();
   const [testing, setTesting] = useState(false);
+  const [pangolinId, setPangolinId] = useState(settings?.pangolinTokenId ?? '');
+  const [pangolinToken, setPangolinToken] = useState(settings?.pangolinToken ?? '');
+
+  useEffect(() => {
+    setPangolinId(settings?.pangolinTokenId ?? '');
+    setPangolinToken(settings?.pangolinToken ?? '');
+  }, [settings?.pangolinTokenId, settings?.pangolinToken]);
+
+  async function savePangolin() {
+    await setPangolinTokens(pangolinId, pangolinToken);
+    dialog.alert({
+      title: t('settings_pangolinSaved'),
+      message: t('settings_pangolinSavedMessage'),
+      tone: 'success',
+    });
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -101,6 +118,42 @@ export default function SettingsScreen() {
           loading={testing}
           onPress={() => void testConnection()}
           style={{ marginTop: 10 }}
+        />
+      </View>
+
+      <Text style={styles.groupTitle}>{t('settings_pangolin')}</Text>
+      <View style={styles.card}>
+        <Text style={styles.note}>{t('settings_pangolinNote')}</Text>
+        <Text style={styles.inputLabel}>{t('connect_pangolinId')}</Text>
+        <TextInput
+          style={styles.input}
+          value={pangolinId}
+          onChangeText={setPangolinId}
+          placeholder={t('connect_pangolinId')}
+          placeholderTextColor={colors.textDim}
+          autoCapitalize="none"
+          autoCorrect={false}
+          testID="settings-pangolin-id"
+        />
+        <Text style={styles.inputLabel}>{t('connect_pangolinToken')}</Text>
+        <TextInput
+          style={styles.input}
+          value={pangolinToken}
+          onChangeText={setPangolinToken}
+          placeholder={t('connect_pangolinToken')}
+          placeholderTextColor={colors.textDim}
+          autoCapitalize="none"
+          autoCorrect={false}
+          secureTextEntry
+          testID="settings-pangolin-token"
+        />
+        <Button
+          label={t('settings_save')}
+          icon="check"
+          variant="secondary"
+          onPress={() => void savePangolin()}
+          style={{ marginTop: 4 }}
+          testID="settings-pangolin-save"
         />
       </View>
 
@@ -228,6 +281,18 @@ const makeStyles = (colors: Palette) =>
     gap: 10,
   },
   row: { gap: 2 },
+  inputLabel: { color: colors.textDim, fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
+  input: {
+    backgroundColor: colors.bg,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    color: colors.text,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+    fontFamily: 'monospace',
+  },
   rowLabel: { color: colors.textDim, fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
   rowValue: { color: colors.text, fontSize: 14 },
   about: { color: colors.textDim, fontSize: 13, lineHeight: 19 },

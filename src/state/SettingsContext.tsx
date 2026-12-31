@@ -31,6 +31,8 @@ const KEY_ENV_ID = 'dockhand.envId';
 const KEY_ENV_NAME = 'dockhand.envName';
 const KEY_LANG = 'dockhand.langChoice';
 const KEY_THEME = 'dockhand.themeName';
+const KEY_PANGOLIN_ID = 'dockhand.pangolinTokenId';
+const KEY_PANGOLIN_TOKEN = 'dockhand.pangolinToken';
 
 function deviceLanguageCode(): string {
   try {
@@ -49,7 +51,15 @@ interface SettingsValue {
   /** Klient knyttet til gjeldende innstillinger (null hvis ikke tilkoblet). */
   client: DockhandClient | null;
   /** Validerer innstillingene mot serveren og lagrer ved suksess. */
-  connect: (baseUrl: string, token: string, env?: DockhandEnvironment | null) => Promise<void>;
+  connect: (
+    baseUrl: string,
+    token: string,
+    env?: DockhandEnvironment | null,
+    pangolinTokenId?: string | null,
+    pangolinToken?: string | null,
+  ) => Promise<void>;
+  /** Oppdaterer valgfrie Pangolin access-token-headere og lagrer dem sikkert. */
+  setPangolinTokens: (tokenId: string, token: string) => Promise<void>;
   selectEnvironment: (env: DockhandEnvironment) => Promise<void>;
   disconnect: () => Promise<void>;
   error: string | null;
@@ -105,6 +115,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     await SecureStore.setItemAsync(KEY_TOKEN, s.token);
     if (s.envId) await SecureStore.setItemAsync(KEY_ENV_ID, s.envId);
     if (s.envName) await SecureStore.setItemAsync(KEY_ENV_NAME, s.envName);
+    if (s.pangolinTokenId) await SecureStore.setItemAsync(KEY_PANGOLIN_ID, s.pangolinTokenId);
+    else await SecureStore.deleteItemAsync(KEY_PANGOLIN_ID);
+    if (s.pangolinToken) await SecureStore.setItemAsync(KEY_PANGOLIN_TOKEN, s.pangolinToken);
+    else await SecureStore.deleteItemAsync(KEY_PANGOLIN_TOKEN);
   }, []);
 
   const [environmentsLoading, setEnvironmentsLoading] = useState(false);
@@ -115,10 +129,22 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
    * appen ikke står igjen med et ugyldig valg.
    */
   const loadEnvironments = useCallback(
-    async (baseUrl: string, token: string, currentEnvId: string | null): Promise<DockhandEnvironment[]> => {
+    async (
+      baseUrl: string,
+      token: string,
+      currentEnvId: string | null,
+      pangolinTokenId?: string | null,
+      pangolinToken?: string | null,
+    ): Promise<DockhandEnvironment[]> => {
       setEnvironmentsLoading(true);
       try {
-        const probe = new DockhandClient({ baseUrl, token, timeoutMs: 15000 });
+        const probe = new DockhandClient({
+          baseUrl,
+          token,
+          timeoutMs: 15000,
+          pangolinTokenId,
+          pangolinToken,
+        });
         const envs = await probe.getEnvironments();
         setEnvironments((prev) => {
           if (
@@ -151,21 +177,30 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
   const refreshEnvironments = useCallback(async (): Promise<DockhandEnvironment[]> => {
     if (!settings) return [];
-    return loadEnvironments(settings.baseUrl, settings.token, settings.envId);
+    return loadEnvironments(
+      settings.baseUrl,
+      settings.token,
+      settings.envId,
+      settings.pangolinTokenId,
+      settings.pangolinToken,
+    );
   }, [settings, loadEnvironments]);
 
   // Les lagrede innstillinger ved oppstart
   useEffect(() => {
     (async () => {
       try {
-        const [url, token, envId, envName, storedLang, storedTheme] = await Promise.all([
-          SecureStore.getItemAsync(KEY_URL),
-          SecureStore.getItemAsync(KEY_TOKEN),
-          SecureStore.getItemAsync(KEY_ENV_ID),
-          SecureStore.getItemAsync(KEY_ENV_NAME),
-          SecureStore.getItemAsync(KEY_LANG),
-          SecureStore.getItemAsync(KEY_THEME),
-        ]);
+        const [url, token, envId, envName, storedLang, storedTheme, pangolinTokenId, pangolinToken] =
+          await Promise.all([
+            SecureStore.getItemAsync(KEY_URL),
+            SecureStore.getItemAsync(KEY_TOKEN),
+            SecureStore.getItemAsync(KEY_ENV_ID),
+            SecureStore.getItemAsync(KEY_ENV_NAME),
+            SecureStore.getItemAsync(KEY_LANG),
+            SecureStore.getItemAsync(KEY_THEME),
+            SecureStore.getItemAsync(KEY_PANGOLIN_ID),
+            SecureStore.getItemAsync(KEY_PANGOLIN_TOKEN),
+          ]);
         if (storedLang === 'en' || storedLang === 'nb' || storedLang === 'system') {
           setLangChoiceState(storedLang);
         }
@@ -178,10 +213,12 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
             token,
             envId: envId ?? null,
             envName: envName ?? null,
+            pangolinTokenId: pangolinTokenId ?? null,
+            pangolinToken: pangolinToken ?? null,
           });
           setStatus('connected');
           // Miljølisten er ikke lagret – hent den fersk fra serveren.
-          void loadEnvironments(url, token, envId ?? null);
+          void loadEnvironments(url, token, envId ?? null, pangolinTokenId, pangolinToken);
         } else {
           setStatus('disconnected');
         }
@@ -194,14 +231,26 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   }, [loadEnvironments]);
 
   const connect = useCallback(
-    async (rawUrl: string, token: string, env?: DockhandEnvironment | null) => {
+    async (
+      rawUrl: string,
+      token: string,
+      env?: DockhandEnvironment | null,
+      pangolinTokenId?: string | null,
+      pangolinToken?: string | null,
+    ) => {
       setError(null);
       const baseUrl = normalizeUrl(rawUrl);
       if (!token.trim()) {
         setError(t('connect_missingToken'));
         throw new Error('missing token');
       }
-      const probe = new DockhandClient({ baseUrl, token, timeoutMs: 15000 });
+      const probe = new DockhandClient({
+        baseUrl,
+        token,
+        timeoutMs: 15000,
+        pangolinTokenId,
+        pangolinToken,
+      });
       const envs = await probe.getEnvironments();
       if (envs.length === 0) {
         setError(t('connect_noEnvironments'));
@@ -213,6 +262,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         token: token.trim(),
         envId: chosen.id,
         envName: chosen.name,
+        pangolinTokenId: pangolinTokenId?.trim() || null,
+        pangolinToken: pangolinToken?.trim() || null,
       };
       await persist(next);
       setSettings(next);
@@ -220,6 +271,20 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       setStatus('connected');
     },
     [persist, t],
+  );
+
+  const setPangolinTokens = useCallback(
+    async (tokenId: string, token: string) => {
+      const id = tokenId.trim() || null;
+      const secret = token.trim() || null;
+      setSettings((prev) => {
+        if (!prev) return prev;
+        const next = { ...prev, pangolinTokenId: id, pangolinToken: secret };
+        void persist(next);
+        return next;
+      });
+    },
+    [persist],
   );
 
   const selectEnvironment = useCallback(
@@ -241,6 +306,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       SecureStore.deleteItemAsync(KEY_TOKEN),
       SecureStore.deleteItemAsync(KEY_ENV_ID),
       SecureStore.deleteItemAsync(KEY_ENV_NAME),
+      SecureStore.deleteItemAsync(KEY_PANGOLIN_ID),
+      SecureStore.deleteItemAsync(KEY_PANGOLIN_TOKEN),
     ]);
     setSettings(null);
     setEnvironments([]);
@@ -262,6 +329,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       baseUrl: settings.baseUrl,
       token: settings.token,
       envId: settings.envId,
+      pangolinTokenId: settings.pangolinTokenId,
+      pangolinToken: settings.pangolinToken,
     }) : null),
     [settings],
   );
@@ -274,6 +343,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       environments,
       client,
       connect,
+      setPangolinTokens,
       selectEnvironment,
       disconnect,
       error,
@@ -293,6 +363,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       environments,
       client,
       connect,
+      setPangolinTokens,
       selectEnvironment,
       disconnect,
       error,
