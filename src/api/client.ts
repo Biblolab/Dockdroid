@@ -8,7 +8,7 @@
  * normaliseres (se normalize* under).
  */
 
-import type { ActivityEvent, BackupConfig, BackupDestination, Container, ComposeStack, ContainerExecResult, ContainerFileEntry, ContainerFileListing, ContainerInspect, ContainerStats, DockerImage, DockerNetwork, DockerVolume, DockhandEnvironment, DockhandTemplate, DockhandTemplateEnv, GitStack, HostInfo, LogLine, PruneResult, Schedule, StackContainer, StackStats, SystemInfo, TemplateSource } from '../types';
+import type { ActivityEvent, BackupConfig, BackupConfigInput, BackupDestination, Container, ComposeStack, ContainerExecResult, ContainerFileEntry, ContainerFileListing, ContainerInspect, ContainerStats, DockerImage, DockerNetwork, DockerVolume, DockhandEnvironment, DockhandTemplate, DockhandTemplateEnv, GitStack, HostInfo, LogLine, PruneResult, Schedule, StackContainer, StackDeployRun, StackStats, SystemInfo, TemplateSource } from '../types';
 import { getCurrentLang, translate } from '../i18n/translations';
 
 export class ApiError extends Error {
@@ -310,6 +310,25 @@ export class DockhandClient {
       throw new ApiError(0, res.error || translate(getCurrentLang(), 'stack_editFailed'));
     }
     return typeof res?.hash === 'string' ? res.hash : null;
+  }
+
+  async getStackDeploys(name: string): Promise<StackDeployRun[]> {
+    const data = await this.request<unknown>(`/api/stacks/${encodeURIComponent(name)}/deploys`);
+    return normalizeStackDeploys(data);
+  }
+
+  async getStackDeployLog(name: string, runId: number): Promise<string> {
+    const data = await this.request<unknown>(
+      `/api/stacks/${encodeURIComponent(name)}/deploys/${runId}/log`,
+      { timeoutMs: 60000 },
+    );
+    if (typeof data === 'string') return data;
+    if (data && typeof data === 'object') {
+      const o = data as Record<string, unknown>;
+      if (typeof o['log'] === 'string') return o['log'] as string;
+      if (typeof o['output'] === 'string') return o['output'] as string;
+    }
+    return '';
   }
 
   /** Redeployer en stack (pull + recreate). */
@@ -630,20 +649,49 @@ export class DockhandClient {
 
   async getBackupConfigs(): Promise<BackupConfig[]> {
     const data = await this.request<unknown>('/api/backup/configs');
-    return toArray<any>(data, ['configs', 'data', 'items']).map((raw) => {
-      const o = raw && typeof raw === 'object' ? (raw as Record<string, any>) : {};
-      return {
-        id: Number(o.id ?? 0),
-        type: String(o.type ?? ''),
-        targetName: String(o.targetName ?? ''),
-        environmentId: typeof o.environmentId === 'number' ? o.environmentId : null,
-        destinationId: Number(o.destinationId ?? 0),
-        enabled: o.enabled !== false,
-        schedule: typeof o.schedule === 'string' ? o.schedule : null,
-        lastBackupAt: typeof o.lastBackupAt === 'string' ? o.lastBackupAt : null,
-        lastBackupStatus: typeof o.lastBackupStatus === 'string' ? o.lastBackupStatus : null,
-      };
+    return toArray<any>(data, ['configs', 'data', 'items'])
+      .map(normalizeBackupConfig)
+      .filter((c): c is BackupConfig => c !== null);
+  }
+
+  async getBackupConfig(id: number): Promise<BackupConfig> {
+    const data = await this.request<unknown>(`/api/backup/configs/${id}`);
+    const config = normalizeBackupConfig(data);
+    if (!config) throw new ApiError(0, translate(getCurrentLang(), 'automate_backupFailed'));
+    return config;
+  }
+
+  async createBackupConfig(input: BackupConfigInput): Promise<BackupConfig> {
+    const data = await this.request<unknown>('/api/backup/configs', {
+      method: 'POST',
+      body: JSON.stringify(input),
+      timeoutMs: 60000,
     });
+    const config = normalizeBackupConfig(data);
+    if (!config) throw new ApiError(0, translate(getCurrentLang(), 'automate_backupFailed'));
+    return config;
+  }
+
+  async updateBackupConfig(id: number, input: Partial<BackupConfigInput>): Promise<BackupConfig> {
+    const data = await this.request<unknown>(`/api/backup/configs/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+      timeoutMs: 60000,
+    });
+    const config = normalizeBackupConfig(data);
+    if (!config) throw new ApiError(0, translate(getCurrentLang(), 'automate_backupFailed'));
+    return config;
+  }
+
+  async deleteBackupConfig(id: number, deleteSnapshots = false): Promise<void> {
+    const res = await this.request<{ success?: boolean; error?: string }>(`/api/backup/configs/${id}`, {
+      method: 'DELETE',
+      query: deleteSnapshots ? { deleteSnapshots: 'true' } : undefined,
+      timeoutMs: 60000,
+    });
+    if (res && res.success === false) {
+      throw new ApiError(0, res.error || translate(getCurrentLang(), 'automate_backupFailed'));
+    }
   }
 
   async getBackupDestinations(): Promise<BackupDestination[]> {
@@ -1455,6 +1503,71 @@ export function normalizeActivity(data: unknown): ActivityResult {
   return { events, total };
 }
 
+
+// ---------------------------------------------------------------- backup
+
+function stringArray(value: unknown): string[] {
+  if (Array.isArray(value)) return value.filter((v): v is string => typeof v === 'string');
+  if (typeof value === 'string' && value.trim()) {
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed)) return parsed.filter((v): v is string => typeof v === 'string');
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+export function normalizeBackupConfig(data: unknown): BackupConfig | null {
+  if (!data || typeof data !== 'object') return null;
+  const o = data as Record<string, unknown>;
+  const id = Number(o['id'] ?? 0);
+  if (!Number.isFinite(id) || id <= 0) return null;
+  const envId = Number(o['environmentId']);
+  return {
+    id,
+    type: String(o['type'] ?? ''),
+    targetName: String(o['targetName'] ?? ''),
+    environmentId: Number.isFinite(envId) && o['environmentId'] !== null && o['environmentId'] !== undefined ? envId : null,
+    destinationId: Number(o['destinationId'] ?? 0),
+    enabled: o['enabled'] !== false,
+    schedule: typeof o['schedule'] === 'string' ? o['schedule'] : null,
+    lastBackupAt: typeof o['lastBackupAt'] === 'string' ? o['lastBackupAt'] : null,
+    lastBackupStatus: typeof o['lastBackupStatus'] === 'string' ? o['lastBackupStatus'] : null,
+    allVolumes: o['allVolumes'] !== false,
+    selectedVolumes: stringArray(o['selectedVolumes']),
+    stopBeforeBackup: o['stopBeforeBackup'] === true,
+    retention: typeof o['retention'] === 'string' ? o['retention'] : (o['retention'] ?? null),
+  };
+}
+
+// ------------------------------------------------------------ stack deploys
+
+export function normalizeStackDeploys(data: unknown): StackDeployRun[] {
+  const rows = Array.isArray(data) ? data : toArray<any>(data, ['runs', 'data', 'items']);
+  const out: StackDeployRun[] = [];
+  for (const raw of rows) {
+    if (!raw || typeof raw !== 'object') continue;
+    const o = raw as Record<string, unknown>;
+    const id = Number(o['id'] ?? 0);
+    if (!Number.isFinite(id) || id <= 0 || typeof o['status'] !== 'string') continue;
+    const envId = Number(o['environmentId']);
+    const duration = Number(o['duration']);
+    out.push({
+      id,
+      environmentId: Number.isFinite(envId) && o['environmentId'] !== null && o['environmentId'] !== undefined ? envId : null,
+      triggeredBy: firstString(o, 'triggeredBy', 'triggered_by') || 'unknown',
+      triggeredAt: typeof o['triggeredAt'] === 'string' ? o['triggeredAt'] : (typeof o['triggered_at'] === 'string' ? o['triggered_at'] : null),
+      startedAt: typeof o['startedAt'] === 'string' ? o['startedAt'] : null,
+      completedAt: typeof o['completedAt'] === 'string' ? o['completedAt'] : null,
+      duration: Number.isFinite(duration) ? duration : null,
+      status: String(o['status']),
+      errorMessage: typeof o['errorMessage'] === 'string' ? o['errorMessage'] : null,
+    });
+  }
+  return out;
+}
 
 // ------------------------------------------------------------------- maler
 

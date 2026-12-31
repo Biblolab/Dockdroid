@@ -6,7 +6,7 @@ import {
   Switch,
   View,
 } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { Button, EmptyState, ErrorBanner } from '../../components/ui';
 import { useDialog } from '../../components/Dialog';
 import { Icon } from '../../components/Icon';
@@ -29,6 +29,7 @@ export default function AutomationsScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const dialog = useDialog();
+  const router = useRouter();
   const [tab, setTab] = useState<TabKey>('git');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -337,6 +338,18 @@ export default function AutomationsScreen() {
               })
           : null}
 
+        {!loading && tab === 'backups' ? (
+          <Button
+            label={t('automate_backupAdd')}
+            icon="plus"
+            small
+            variant="secondary"
+            onPress={() => router.push('/backup-edit')}
+            style={{ alignSelf: 'flex-start' }}
+            testID="backup-add"
+          />
+        ) : null}
+
         {!loading && tab === 'backups'
           ? backupConfigs.length === 0
             ? <EmptyState title={t('automate_emptyBackups')} icon="database" />
@@ -385,6 +398,15 @@ export default function AutomationsScreen() {
                         disabled={busy}
                         onPress={() => void handleStopBackup(config)}
                         testID={`backup-stop-${config.id}`}
+                      />
+                      <Button
+                        label={t('automate_backupEdit')}
+                        icon="pencil"
+                        variant="secondary"
+                        small
+                        disabled={busy}
+                        onPress={() => router.push({ pathname: '/backup-edit', params: { id: String(config.id) } })}
+                        testID={`backup-edit-${config.id}`}
                       />
                     </View>
                   </View>

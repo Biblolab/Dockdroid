@@ -318,6 +318,9 @@ export default function StacksScreen() {
             onEdit={() =>
               router.push({ pathname: '/edit-stack', params: { name: item.name } })
             }
+            onHistory={() =>
+              router.push({ pathname: '/stack-deploys', params: { name: item.name } })
+            }
             onRestart={() => confirmRestart(item.name)}
             onDelete={() => setDeleteTarget(item)}
           />

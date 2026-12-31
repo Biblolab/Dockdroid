@@ -277,6 +277,22 @@ export interface BackupConfig {
   schedule: string | null;
   lastBackupAt: string | null;
   lastBackupStatus: string | null;
+  allVolumes?: boolean;
+  selectedVolumes?: string[];
+  stopBeforeBackup?: boolean;
+  retention?: unknown;
+}
+
+export interface BackupConfigInput {
+  destinationId: number;
+  type: 'container' | 'stack';
+  targetName: string;
+  environmentId?: number | null;
+  enabled: boolean;
+  allVolumes: boolean;
+  selectedVolumes?: string[];
+  stopBeforeBackup: boolean;
+  schedule?: string | null;
 }
 
 export interface BackupDestination {
@@ -320,4 +336,16 @@ export interface TemplateSource {
   url: string;
   enabled: boolean;
   builtin: boolean;
+}
+
+export interface StackDeployRun {
+  id: number;
+  environmentId?: number | null;
+  triggeredBy: string;
+  triggeredAt: string | null;
+  startedAt: string | null;
+  completedAt: string | null;
+  duration: number | null;
+  status: string;
+  errorMessage: string | null;
 }

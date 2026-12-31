@@ -45,12 +45,14 @@ your usage is never tracked.
 - **Check for updates**: Query Dockhand on-demand to check Docker registries for new images.
 - **Release notes**: Containers with a pending update link directly to the upstream GitHub releases (GHCR and LinuxServer images).
 - **Server info**: Host IP, platform, CPU, memory, uptime, Docker version and system stats for each environment.
-- **Log viewer**: Auto-refreshing container logs with pause and reload controls.
+- **Log viewer**: Auto-refreshing container logs with pause, reload and search controls.
 - **Stack editing**: Open an existing stack, edit its compose file and raw `.env` and save with conflict detection (409 → reload). Optionally redeploy after saving.
+- **App lock**: Optional 4-digit PIN required on launch and when returning from the background; change or disable it in Settings with the current PIN.
+- **Deploy history**: Every stack has a deploy-history screen with run status, trigger, duration and the full deploy log.
 - **Container files**: Browse folders, read and edit text files, upload through the system picker, download tar.gz archives and delete entries.
 - **Terminal**: Interactive shell per container using xterm.js in a WebView, wired to Dockhand's exec WebSocket with shell detection.
 - **Quick commands**: Run a short one-shot command in a container and inspect stdout, stderr and exit code.
-- **Automations**: Git stack list with sync/deploy, schedule list with toggle/run, and backup configs with manual run and stop.
+- **Automations**: Git stack list with sync/deploy, schedule list with toggle/run, and backup configs you can add, edit, delete, run and stop.
 - **Themes**: Nine built-in color palettes – Tokyo Night, Dracula, Nord, Catppuccin Mocha, Gruvbox Dark, One Dark, Rosé Pine, Kanagawa and Dockdroid.
 - **Encrypted credentials**: API tokens are securely stored on your device (Android Keystore via `expo-secure-store`).
 - **Localization**: English, Norwegian (Bokmål), Spanish and French, with automatic system language detection or manual override in settings.
@@ -181,6 +183,8 @@ src/
 | Logs | `GET /api/containers/<id>/logs?tail=400` |
 | Compose stacks | `GET /api/stacks?env=<id>`, `GET /api/stacks/<name>/env[/raw]` |
 | Create / deploy / restart / delete stack | `POST /api/stacks`, `POST /api/stacks/<name>/{deploy,restart}`, `DELETE /api/stacks/<name>` |
+| Deploy history/log | `GET /api/stacks/<name>/deploys`, `GET /api/stacks/<name>/deploys/<runId>/log` |
+| Backups | `GET/POST /api/backup/configs`, `GET/PUT/DELETE /api/backup/configs/<id>` |
 | App templates | `GET /api/templates`, `POST /api/templates/compose` |
 | Template sources | `GET/POST/PUT/DELETE /api/templates/sources` |
 

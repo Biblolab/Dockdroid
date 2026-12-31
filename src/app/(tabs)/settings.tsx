@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useDialog } from '../../components/Dialog';
+import { AppLockSettings } from '../../components/AppLockSettings';
 import { Button } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { Text } from '../../components/Text';
@@ -103,6 +104,8 @@ export default function SettingsScreen() {
           style={{ marginTop: 10 }}
         />
       </View>
+
+      <AppLockSettings />
 
       <Text style={styles.groupTitle}>{t('settings_language')}</Text>
       <View style={styles.card}>

@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { ErrorBanner, IconButton } from '../../components/ui';
+import { SearchInput } from '../../components/SearchInput';
 import { Icon } from '../../components/Icon';
 import { Text } from '../../components/Text';
 import { useSettings } from '../../state/SettingsContext';
@@ -16,6 +17,7 @@ export default function LogsScreen() {
   const { id, name } = useLocalSearchParams<{ id: string; name: string }>();
   const [lines, setLines] = useState<string[]>([]);
   const [paused, setPaused] = useState(false);
+  const [query, setQuery] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -70,21 +72,32 @@ export default function LogsScreen() {
         </View>
       </View>
 
+      <SearchInput
+        value={query}
+        onChangeText={setQuery}
+        placeholder={t('logs_search')}
+        testID="logs-search"
+      />
       {error ? <ErrorBanner message={error} onRetry={() => void load()} /> : null}
 
       <ScrollView style={styles.logBox} contentContainerStyle={{ padding: 12 }}>
-        {lines.length === 0 ? (
-          <View style={styles.emptyWrap}>
-            <Icon name="file" size={30} color={colors.textMuted} />
-            <Text style={styles.empty}>{t('logs_empty')}</Text>
-          </View>
-        ) : (
-          lines.map((l, i) => (
+        {(() => {
+          const q = query.trim().toLowerCase();
+          const visible = q ? lines.filter((l) => l.toLowerCase().includes(q)) : lines;
+          if (visible.length === 0) {
+            return (
+              <View style={styles.emptyWrap}>
+                <Icon name={q ? 'search' : 'file'} size={30} color={colors.textMuted} />
+                <Text style={styles.empty}>{q ? t('logs_noResults') : t('logs_empty')}</Text>
+              </View>
+            );
+          }
+          return visible.map((l, i) => (
             <Text key={i} style={styles.line}>
               {l}
             </Text>
-          ))
-        )}
+          ));
+        })()}
       </ScrollView>
     </View>
   );
