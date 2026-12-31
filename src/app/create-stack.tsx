@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import {
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Switch,
@@ -77,7 +79,18 @@ export default function CreateStackScreen() {
   }
 
   return (
-    <ScrollView style={styles.flex} contentContainerStyle={styles.content}>
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
+    >
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+        automaticallyAdjustKeyboardInsets
+      >
       <Stack.Screen options={{ title: t('stack_createTitle') }} />
 
       <View style={styles.field}>
@@ -188,14 +201,15 @@ export default function CreateStackScreen() {
         style={{ marginTop: 16 }}
         testID="stack-create-button"
       />
-    </ScrollView>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: 16, paddingBottom: 48 },
+  content: { padding: 16, paddingBottom: 180 },
   field: { marginTop: 16 },
   label: { color: colors.text, fontSize: 13, fontWeight: '700', marginBottom: 4 },
   inputWrap: {
