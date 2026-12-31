@@ -271,10 +271,36 @@ export default function ContainerDetailScreen() {
       ) : null}
 
       <Button
+        label={t('files_title')}
+        icon="folder"
+        variant="secondary"
+        style={{ marginTop: 12 }}
+        onPress={() =>
+          router.push({
+            pathname: '/files/[id]',
+            params: { id: container.id, name: container.name },
+          })
+        }
+        testID="detail-files"
+      />
+      <Button
+        label={t('exec_title')}
+        icon="play"
+        variant="secondary"
+        style={{ marginTop: 8 }}
+        onPress={() =>
+          router.push({
+            pathname: '/exec/[id]',
+            params: { id: container.id, name: container.name },
+          })
+        }
+        testID="detail-exec"
+      />
+      <Button
         label={t('detail_viewLogs')}
         icon="terminal"
         variant="secondary"
-        style={{ marginTop: 12 }}
+        style={{ marginTop: 8 }}
         onPress={() =>
           router.push({
             pathname: '/logs/[id]',

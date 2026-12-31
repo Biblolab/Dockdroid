@@ -58,6 +58,8 @@ export const glyphs = {
   'shield-check': '\u{f0565}', // 󰕥
   chevronUp: '\u{f0143}', // 󰅃
   pencil: '\u{f03eb}', // 󰏫
+  folder: '\u{f024b}', // 󰉋
+  upload: '\u{f0552}', // 󰕒
 } as const;
 
 export type IconName = keyof typeof glyphs;

@@ -8,7 +8,7 @@
  * normaliseres (se normalize* under).
  */
 
-import type { ActivityEvent, Container, ComposeStack, ContainerInspect, ContainerStats, DockerImage, DockerNetwork, DockerVolume, DockhandEnvironment, HostInfo, LogLine, PruneResult, StackContainer, StackStats, SystemInfo } from '../types';
+import type { ActivityEvent, Container, ComposeStack, ContainerExecResult, ContainerFileEntry, ContainerFileListing, ContainerInspect, ContainerStats, DockerImage, DockerNetwork, DockerVolume, DockhandEnvironment, HostInfo, LogLine, PruneResult, StackContainer, StackStats, SystemInfo } from '../types';
 import { getCurrentLang, translate } from '../i18n/translations';
 
 export class ApiError extends Error {
@@ -75,6 +75,19 @@ export class DockhandClient {
     return this.baseUrl;
   }
 
+  getEnvId(): string | null {
+    return this.envId;
+  }
+
+  buildUrl(path: string, query?: Record<string, string | number | null | undefined>): string {
+    const url = new URL(this.baseUrl + path);
+    if (this.envId) url.searchParams.set('env', this.envId);
+    for (const [k, v] of Object.entries(query ?? {})) {
+      if (v !== null && v !== undefined && v !== '') url.searchParams.set(k, String(v));
+    }
+    return url.toString();
+  }
+
   /** Rå fetch mot API-et med bearer-token, JSON-håndtering og timeout. */
   async request<T>(
     path: string,
@@ -84,16 +97,13 @@ export class DockhandClient {
     } = {},
   ): Promise<T> {
     const { query, timeoutMs, ...rest } = init;
-    const url = new URL(this.baseUrl + path);
-    if (this.envId) url.searchParams.set('env', this.envId);
-    for (const [k, v] of Object.entries(query ?? {})) {
-      if (v !== null && v !== undefined && v !== '') url.searchParams.set(k, String(v));
-    }
+    const url = this.buildUrl(path, query);
+    const urlString = url;
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs ?? this.timeoutMs);
     try {
-      const res = await fetch(url.toString(), {
+      const res = await fetch(urlString, {
         ...rest,
         signal: controller.signal,
         headers: {
@@ -342,6 +352,140 @@ export class DockhandClient {
     if (res && res.success === false) {
       throw new ApiError(0, res.error || translate(getCurrentLang(), 'err_request_failed', { status: 0 }));
     }
+  }
+
+  // ------------------------------------------------------ container-filer
+
+  /** List innholdet i en mappe inne i en container. */
+  async listContainerFiles(id: string, path = '/'): Promise<ContainerFileListing> {
+    const data = await this.request<unknown>(`/api/containers/${encodeURIComponent(id)}/files`, {
+      query: { path },
+    });
+    const listing = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
+    const rawEntries = Array.isArray(listing.entries)
+      ? listing.entries
+      : Array.isArray(data)
+        ? data
+        : toArray<unknown>(data, ['entries', 'files', 'items']);
+    const entries: ContainerFileEntry[] = [];
+    for (const raw of rawEntries) {
+      if (!raw || typeof raw !== 'object') continue;
+      const e = raw as Record<string, unknown>;
+      const name = typeof e.name === 'string' ? e.name : typeof e.Name === 'string' ? e.Name : '';
+      if (!name) continue;
+      const typeRaw = typeof e.type === 'string' ? e.type.toLowerCase() : '';
+      const type: ContainerFileEntry['type'] =
+        typeRaw === 'directory' || typeRaw === 'dir' || typeRaw === 'folder'
+          ? 'directory'
+          : typeRaw === 'symlink' || typeRaw === 'link'
+            ? 'symlink'
+            : typeRaw === 'file'
+              ? 'file'
+              : 'other';
+      entries.push({
+        name,
+        type,
+        size: typeof e.size === 'number' ? e.size : Number(e.size) || 0,
+        permissions: typeof e.permissions === 'string' ? e.permissions : undefined,
+        owner: typeof e.owner === 'string' ? e.owner : undefined,
+        group: typeof e.group === 'string' ? e.group : undefined,
+        modified: typeof e.modified === 'string' ? e.modified : typeof e.mtime === 'string' ? e.mtime : undefined,
+        linkTarget: typeof e.linkTarget === 'string' ? e.linkTarget : undefined,
+        readonly: typeof e.readonly === 'boolean' ? e.readonly : undefined,
+      });
+    }
+    return {
+      path: typeof listing.path === 'string' ? listing.path : path,
+      entries,
+    };
+  }
+
+  async readContainerFile(id: string, path: string): Promise<string> {
+    const data = await this.request<unknown>(`/api/containers/${encodeURIComponent(id)}/files/content`, {
+      query: { path },
+      timeoutMs: 60000,
+    });
+    if (data && typeof data === 'object' && typeof (data as Record<string, unknown>).content === 'string') {
+      return (data as Record<string, unknown>).content as string;
+    }
+    return typeof data === 'string' ? data : '';
+  }
+
+  async writeContainerFile(id: string, path: string, content: string): Promise<void> {
+    await this.request<unknown>(`/api/containers/${encodeURIComponent(id)}/files/content`, {
+      method: 'PUT',
+      query: { path },
+      body: JSON.stringify({ content }),
+      timeoutMs: 60000,
+    });
+  }
+
+  async deleteContainerFile(id: string, path: string): Promise<void> {
+    await this.request<unknown>(`/api/containers/${encodeURIComponent(id)}/files/delete`, {
+      method: 'DELETE',
+      query: { path },
+      timeoutMs: 60000,
+    });
+  }
+
+  async createContainerPath(id: string, path: string, type: 'file' | 'directory'): Promise<void> {
+    await this.request<unknown>(`/api/containers/${encodeURIComponent(id)}/files/create`, {
+      method: 'POST',
+      body: JSON.stringify({ path, type }),
+      timeoutMs: 60000,
+    });
+  }
+
+  async renameContainerPath(id: string, oldPath: string, newPath: string): Promise<void> {
+    await this.request<unknown>(`/api/containers/${encodeURIComponent(id)}/files/rename`, {
+      method: 'POST',
+      body: JSON.stringify({ oldPath, newPath }),
+      timeoutMs: 60000,
+    });
+  }
+
+  async uploadContainerFiles(
+    id: string,
+    dir: string,
+    files: { uri: string; name: string; mimeType?: string | null }[],
+  ): Promise<void> {
+    const form = new FormData();
+    for (const f of files) {
+      form.append('files', {
+        uri: f.uri,
+        name: f.name,
+        type: f.mimeType || 'application/octet-stream',
+      } as unknown as Blob);
+    }
+    await this.request<unknown>(`/api/containers/${encodeURIComponent(id)}/files/upload`, {
+      method: 'POST',
+      query: { path: dir },
+      body: form as unknown as BodyInit,
+      timeoutMs: 300000,
+    });
+  }
+
+  /** Kjør en kort kommando i containeren og få stdout/stderr/exitkode tilbake. */
+  async runContainerCommand(
+    id: string,
+    cmd: string[],
+    opts?: { user?: string; workingDir?: string },
+  ): Promise<ContainerExecResult> {
+    const data = await this.request<unknown>(`/api/containers/${encodeURIComponent(id)}/exec/run`, {
+      method: 'POST',
+      body: JSON.stringify({
+        cmd,
+        ...(opts?.user ? { user: opts.user } : {}),
+        ...(opts?.workingDir ? { workingDir: opts.workingDir } : {}),
+      }),
+      timeoutMs: 60000,
+    });
+    const o = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
+    return {
+      stdout: typeof o.stdout === 'string' ? o.stdout : '',
+      stderr: typeof o.stderr === 'string' ? o.stderr : '',
+      exitCode: typeof o.exitCode === 'number' ? o.exitCode : Number(o.exitCode) || 0,
+    };
   }
 
   /** Trigger en sjekk for tilgjengelige oppdateringer (kjører som jobb). */

@@ -211,3 +211,27 @@ export interface ActivityEvent {
   timestamp: string;
   actorAttributes: Record<string, string> | null;
 }
+
+/** En fil eller mappe inne i en container (GET /api/containers/{id}/files). */
+export interface ContainerFileEntry {
+  name: string;
+  type: 'file' | 'directory' | 'symlink' | 'other';
+  size: number;
+  permissions?: string;
+  owner?: string;
+  group?: string;
+  modified?: string;
+  linkTarget?: string;
+  readonly?: boolean;
+}
+
+export interface ContainerFileListing {
+  path: string;
+  entries: ContainerFileEntry[];
+}
+
+export interface ContainerExecResult {
+  stdout: string;
+  stderr: string;
+  exitCode: number;
+}
