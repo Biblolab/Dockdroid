@@ -16,7 +16,7 @@ import { useRouter } from 'expo-router';
 
 import { ApiError } from '../api/client';
 import { useDialog } from './Dialog';
-import { EmptyState, Button, ErrorBanner } from './ui';
+import { EmptyState, Button, ErrorBanner, IconButton } from './ui';
 import { Icon } from './Icon';
 import { SearchInput } from './SearchInput';
 import { Text } from './Text';
@@ -34,7 +34,7 @@ function TemplateLogo({ uri, color }: { uri: string; color: string }) {
   if (!uri || failed) {
     return (
       <View style={styles.logoFallback}>
-        <Icon name="cube" size={20} color={color} />
+        <Icon name="cube" size={17} color={color} />
       </View>
     );
   }
@@ -274,56 +274,45 @@ export function TemplatesPanel() {
           accessibilityLabel={item.title}
           testID={`template-${item.id}`}
         >
-          <View style={styles.cardHeader}>
-            <TemplateLogo uri={item.logo} color={colors.accent} />
-            <View style={styles.cardTitleWrap}>
-              <Text style={styles.cardTitle} numberOfLines={1}>
-                {item.title}
+          <TemplateLogo uri={item.logo} color={colors.accent} />
+          <View style={styles.cardTitleWrap}>
+            <Text style={styles.cardTitle} numberOfLines={1}>
+              {item.title}
+            </Text>
+            <Text style={styles.cardMeta} numberOfLines={1}>
+              {item.source} · {isStack ? t('templates_typeStack') : t('templates_typeContainer')}
+              {item.categories.length > 0 ? ` · ${item.categories.join(', ')}` : ''}
+            </Text>
+            {item.description ? (
+              <Text style={styles.cardDescription} numberOfLines={1}>
+                {item.description}
               </Text>
-              <Text style={styles.cardMeta} numberOfLines={1}>
-                {item.source} · {isStack ? t('templates_typeStack') : t('templates_typeContainer')}
-              </Text>
-            </View>
-            {deployingId === item.id ? (
-              <ActivityIndicator size="small" color={colors.accent} />
-            ) : (
-              <Icon name="download" size={17} color={colors.accent} />
-            )}
+            ) : null}
           </View>
-          {item.description ? (
-            <Text style={styles.cardDescription} numberOfLines={2}>
-              {item.description}
-            </Text>
-          ) : null}
-          {item.categories.length > 0 ? (
-            <Text style={styles.cardCategories} numberOfLines={1}>
-              {item.categories.join(' · ')}
-            </Text>
-          ) : null}
-          {item.note ? (
-            <Text style={styles.cardNote} numberOfLines={2}>
-              {item.note}
-            </Text>
-          ) : null}
+          {deployingId === item.id ? (
+            <ActivityIndicator size="small" color={colors.accent} />
+          ) : (
+            <Icon name="download" size={16} color={colors.accent} />
+          )}
         </Pressable>
         {item.projectUrl || item.detailsUrl ? (
-          <View style={styles.cardActions}>
+          <View style={styles.cardSide}>
             {item.projectUrl ? (
-              <Button
-                label={t('templates_project')}
+              <IconButton
                 icon="github"
-                small
-                variant="secondary"
+                size={14}
+                accessibilityLabel={t('templates_project')}
                 onPress={() => void openLink(item.projectUrl!)}
+                variant="ghost"
               />
             ) : null}
             {item.detailsUrl ? (
-              <Button
-                label={t('templates_details')}
+              <IconButton
                 icon="info"
-                small
-                variant="secondary"
+                size={14}
+                accessibilityLabel={t('templates_details')}
                 onPress={() => void openLink(item.detailsUrl!)}
+                variant="ghost"
               />
             ) : null}
           </View>
@@ -332,8 +321,8 @@ export function TemplatesPanel() {
     );
   }
 
-  const browse = (
-    <>
+  const browseHeader = (
+    <View style={styles.browseHeader}>
       <SearchInput
         value={query}
         onChangeText={setQuery}
@@ -379,38 +368,44 @@ export function TemplatesPanel() {
         </ScrollView>
       ) : null}
       {error ? <ErrorBanner message={error} onRetry={() => void loadTemplates('refresh')} /> : null}
-      {loading && templates.length === 0 ? (
+    </View>
+  );
+
+  const browse =
+    loading && templates.length === 0 ? (
+      <>
+        {browseHeader}
         <View style={styles.center}>
           <Text style={styles.muted}>{t('list_loading')}</Text>
         </View>
-      ) : (
-        <FlatList
-          style={styles.listView}
-          data={filtered}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.list}
-          keyboardShouldPersistTaps="handled"
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => void loadTemplates('refresh')}
-              tintColor={colors.accent}
+      </>
+    ) : (
+      <FlatList
+        style={styles.listView}
+        data={filtered}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={browseHeader}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void loadTemplates('refresh')}
+            tintColor={colors.accent}
+          />
+        }
+        ListEmptyComponent={
+          error ? null : (
+            <EmptyState
+              title={templates.length === 0 ? t('templates_empty') : t('search_noResults')}
+              hint={templates.length === 0 ? t('templates_emptyHint') : t('templates_empty')}
+              icon="layers"
             />
-          }
-          ListEmptyComponent={
-            error ? null : (
-              <EmptyState
-                title={templates.length === 0 ? t('templates_empty') : t('search_noResults')}
-                hint={templates.length === 0 ? t('templates_emptyHint') : t('templates_empty')}
-                icon="layers"
-              />
-            )
-          }
-          renderItem={renderTemplate}
-        />
-      )}
-    </>
-  );
+          )
+        }
+        renderItem={({ item }) => <View style={styles.cardWrap}>{renderTemplate({ item })}</View>}
+      />
+    );
 
   const sourcesView = (
     <ScrollView
@@ -570,40 +565,43 @@ const makeStyles = (colors: Palette) =>
     muted: { color: colors.textDim },
     subTabs: {
       flexDirection: 'row',
-      gap: 8,
+      gap: 6,
       paddingHorizontal: 16,
       paddingTop: 6,
       paddingBottom: 2,
     },
-    subTabButton: { flex: 1 },
+    subTabButton: { flexGrow: 0 },
+    browseHeader: { paddingBottom: 2 },
     chips: { gap: 6, paddingHorizontal: 16, paddingTop: 8 },
     listView: { flex: 1, minHeight: 0 },
-    list: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 32, gap: 10 },
+    list: { paddingBottom: 32 },
+    cardWrap: { paddingHorizontal: 16, paddingTop: 8 },
     card: {
+      flexDirection: 'row',
+      alignItems: 'center',
       backgroundColor: colors.surface,
       borderColor: colors.border,
       borderWidth: 1,
-      borderRadius: radius.lg,
-      overflow: 'hidden',
+      borderRadius: radius.md,
+      paddingHorizontal: 8,
+      paddingVertical: 7,
+      gap: 2,
     },
-    cardBody: { padding: 12, gap: 6 },
-    cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    logo: { width: 42, height: 42, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt },
+    cardBody: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 2 },
+    cardSide: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+    logo: { width: 36, height: 36, borderRadius: radius.sm, backgroundColor: colors.surfaceAlt },
     logoFallback: {
-      width: 42,
-      height: 42,
+      width: 36,
+      height: 36,
       borderRadius: radius.sm,
       backgroundColor: colors.surfaceAlt,
       alignItems: 'center',
       justifyContent: 'center',
     },
     cardTitleWrap: { flex: 1, minWidth: 0 },
-    cardTitle: { color: colors.text, fontSize: 15, fontWeight: '800' },
-    cardMeta: { color: colors.textDim, fontSize: 11, marginTop: 2 },
-    cardDescription: { color: colors.text, fontSize: 13, lineHeight: 18 },
-    cardCategories: { color: colors.accent, fontSize: 11 },
-    cardNote: { color: colors.textMuted, fontSize: 11, lineHeight: 16 },
-    cardActions: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingBottom: 12 },
+    cardTitle: { color: colors.text, fontSize: 14, fontWeight: '800' },
+    cardMeta: { color: colors.textDim, fontSize: 10, marginTop: 1 },
+    cardDescription: { color: colors.text, fontSize: 11, marginTop: 2 },
     hint: { color: colors.textDim, fontSize: 12, lineHeight: 18, marginBottom: 4 },
     sourceCard: {
       backgroundColor: colors.surface,

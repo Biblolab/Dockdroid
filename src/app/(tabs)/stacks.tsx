@@ -405,8 +405,8 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.bg },
   center: { alignItems: 'center', justifyContent: 'center' },
-  modeRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 2 },
-  modeButton: { flex: 1 },
+  modeRow: { flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 2 },
+  modeButton: { flexGrow: 0 },
   muted: { color: colors.textDim },
   listView: { flex: 1, minHeight: 0 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
