@@ -1,4 +1,8 @@
-export const CHANGELOG = `1.7.1
+export const CHANGELOG = `1.7.2
+- New compose editor: CodeMirror in a WebView with YAML/properties syntax highlighting, line numbers and line wrapping (bundled offline, no CDN).
+- Stack forms scroll the focused environment variable into view and leave more room above the keyboard.
+
+1.7.1
 - Removed the Pangolin access-token fields again: use a Pangolin access rule (bypass on api/*) instead.
 
 1.7.0

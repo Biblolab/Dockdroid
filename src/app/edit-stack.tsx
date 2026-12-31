@@ -5,13 +5,13 @@ import {
   ScrollView,
   StyleSheet,
   Switch,
-  TextInput,
   View,
 } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { ApiError } from '../api/client';
 import { useDialog } from '../components/Dialog';
 import { Button, ErrorBanner } from '../components/ui';
+import { CodeEditor } from '../components/CodeEditor';
 import { Icon } from '../components/Icon';
 import { Text } from '../components/Text';
 import { useSettings } from '../state/SettingsContext';
@@ -154,39 +154,27 @@ export default function EditStackScreen() {
 
         <View style={styles.field}>
           <Text style={styles.label}>{t('stack_compose')}</Text>
-          <View style={styles.inputWrap}>
-            <TextInput
-              style={[styles.input, styles.composeInput]}
-              value={compose}
-              onChangeText={setCompose}
-              placeholder={t('stack_composeHint')}
-              placeholderTextColor={colors.textDim}
-              autoCapitalize="none"
-              autoCorrect={false}
-              multiline
-              textAlignVertical="top"
-              testID="edit-stack-compose"
-            />
-          </View>
+          <CodeEditor
+            value={compose}
+            onChangeText={setCompose}
+            language="yaml"
+            height={300}
+            placeholder={t('stack_composeHint')}
+            testID="edit-stack-compose"
+          />
           <Text style={styles.hint}>{t('stack_composeHint')}</Text>
         </View>
 
         <View style={styles.field}>
           <Text style={styles.label}>{t('stack_editEnvRaw')}</Text>
-          <View style={styles.inputWrap}>
-            <TextInput
-              style={[styles.input, styles.envInput]}
-              value={envRaw}
-              onChangeText={setEnvRaw}
-              placeholder={'PORT=1610\nNODE_ENV=production'}
-              placeholderTextColor={colors.textDim}
-              autoCapitalize="none"
-              autoCorrect={false}
-              multiline
-              textAlignVertical="top"
-              testID="edit-stack-env"
-            />
-          </View>
+          <CodeEditor
+            value={envRaw}
+            onChangeText={setEnvRaw}
+            language="properties"
+            height={240}
+            placeholder={'PORT=1610\nNODE_ENV=production'}
+            testID="edit-stack-env"
+          />
           <Text style={styles.hint}>{t('stack_editEnvRawHint')}</Text>
         </View>
 
@@ -225,7 +213,7 @@ const makeStyles = (colors: Palette) =>
     flex: { flex: 1, backgroundColor: colors.bg },
     center: { alignItems: 'center', justifyContent: 'center' },
     muted: { color: colors.textDim },
-    content: { padding: 16, paddingBottom: 180 },
+    content: { padding: 16, paddingBottom: 320 },
     stackRow: {
       flexDirection: 'row',
       alignItems: 'center',

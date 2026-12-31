@@ -1,0 +1,1 @@
+1.7.2: CodeMirror compose/.env editor with syntax highlighting and line numbers; stack forms scroll focused env rows above the keyboard.

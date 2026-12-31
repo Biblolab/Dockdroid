@@ -1,0 +1,1 @@
+1.7.2: CodeMirror-editor for compose/.env med syntaksutheving og linjenumre; skjemaer ruller fokusert miljøvariabel over tastaturet.

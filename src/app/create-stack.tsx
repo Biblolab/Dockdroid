@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -12,6 +12,7 @@ import {
 import { Redirect, Stack, useRouter } from 'expo-router';
 import { useDialog } from '../components/Dialog';
 import { Button, ErrorBanner } from '../components/ui';
+import { CodeEditor } from '../components/CodeEditor';
 import { Icon } from '../components/Icon';
 import { Text } from '../components/Text';
 import { useSettings } from '../state/SettingsContext';
@@ -25,6 +26,9 @@ export default function CreateStackScreen() {
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const dialog = useDialog();
+  const scrollRef = useRef<ScrollView>(null);
+  const envRowY = useRef<Record<number, number>>({});
+  const envSectionY = useRef(0);
   const [name, setName] = useState('');
   const [compose, setCompose] = useState('');
   const [start, setStart] = useState(true);
@@ -42,6 +46,15 @@ export default function CreateStackScreen() {
 
   function removeEnvVar(index: number) {
     setEnvVars((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  function scrollToEnvRow(index: number) {
+    const rowY = envRowY.current[index];
+    if (rowY === undefined) return;
+    const y = envSectionY.current + rowY;
+    setTimeout(() => {
+      scrollRef.current?.scrollTo({ y: Math.max(0, y - 70), animated: true });
+    }, 220);
   }
 
   if (status === 'disconnected') {
@@ -85,6 +98,7 @@ export default function CreateStackScreen() {
       keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
     >
       <ScrollView
+        ref={scrollRef}
         style={styles.flex}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -113,34 +127,39 @@ export default function CreateStackScreen() {
 
       <View style={styles.field}>
         <Text style={styles.label}>{t('stack_compose')}</Text>
-        <View style={styles.inputWrap}>
-          <Icon name="file" size={17} color={colors.textDim} style={styles.inputIcon} />
-          <TextInput
-            style={[styles.input, styles.composeInput]}
-            value={compose}
-            onChangeText={setCompose}
-            placeholder={'services:\n  web:\n    image: nginx:latest\n    ports:\n      - "8080:80"'}
-            placeholderTextColor={colors.textDim}
-            autoCapitalize="none"
-            autoCorrect={false}
-            multiline
-            textAlignVertical="top"
-            testID="stack-compose"
-          />
-        </View>
+        <CodeEditor
+          value={compose}
+          onChangeText={setCompose}
+          language="yaml"
+          height={260}
+          placeholder={'services:\n  web:\n    image: nginx:latest\n    ports:\n      - "8080:80"'}
+          testID="stack-compose"
+        />
         <Text style={styles.hint}>{t('stack_composeHint')}</Text>
       </View>
 
-      <View style={styles.field}>
+      <View
+        style={styles.field}
+        onLayout={(e) => {
+          envSectionY.current = e.nativeEvent.layout.y;
+        }}
+      >
         <Text style={styles.label}>{t('stack_envVars')}</Text>
         {envVars.map((ev, idx) => (
-          <View key={idx} style={styles.envRow}>
+          <View
+            key={idx}
+            style={styles.envRow}
+            onLayout={(e) => {
+              envRowY.current[idx] = e.nativeEvent.layout.y;
+            }}
+          >
             <View style={styles.envInputWrap}>
               <Icon name="key" size={15} color={colors.textDim} style={styles.envInputIcon} />
               <TextInput
                 style={[styles.input, styles.envInput]}
                 value={ev.key}
                 onChangeText={(v) => updateEnvVar(idx, 'key', v)}
+                onFocus={() => scrollToEnvRow(idx)}
                 placeholder={t('stack_envKey')}
                 placeholderTextColor={colors.textDim}
                 autoCapitalize="none"
@@ -153,6 +172,7 @@ export default function CreateStackScreen() {
                 style={[styles.input, styles.envInput]}
                 value={ev.value}
                 onChangeText={(v) => updateEnvVar(idx, 'value', v)}
+                onFocus={() => scrollToEnvRow(idx)}
                 placeholder={t('stack_envValue')}
                 placeholderTextColor={colors.textDim}
                 autoCapitalize="none"
@@ -209,7 +229,7 @@ export default function CreateStackScreen() {
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: 16, paddingBottom: 180 },
+  content: { padding: 16, paddingBottom: 340 },
   field: { marginTop: 16 },
   label: { color: colors.text, fontSize: 13, fontWeight: '700', marginBottom: 4 },
   inputWrap: {
