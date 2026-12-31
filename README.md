@@ -7,11 +7,10 @@
 An independent Android client for [Dockhand](https://dockhand.pro) – built to be
 fast and simple for daily use, with one focus: **keeping your containers updated**.
 
-> **Fork note:** Dockdroid is a fork of [Dockdroid](https://github.com/Biblolab/Dockdroid)
+> **Fork note:** Dockdroid is a fork of [DockMobile](https://github.com/flugheim/dockmobile)
 > by Kenneth Flugheim (MIT). It keeps the original base and adds stack editing,
 > container files and terminal access, a one-shot command runner, an Automations
 > tab for Git stacks/schedules/backups, and optional Pangolin access-token headers.
-
 
 Dockdroid is a personal project, shaped around my own needs for managing Dockhand
 on Android. Feedback and suggestions are always welcome – if you have an idea or
