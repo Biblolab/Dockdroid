@@ -1,12 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text as RNText, TextInput, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { XtermJsWebView, type XtermWebViewHandle } from '@fressh/react-native-xtermjs-webview';
 import { Button } from '../../components/ui';
 import { Text } from '../../components/Text';
 import { useSettings } from '../../state/SettingsContext';
+import { radius } from '../../theme';
 import type { Palette } from '../../theme/palettes';
 import { useTheme, useThemedStyles } from '../../theme/styles';
+import { buildTerminalWsUrl, calculateTerminalSize } from '../../utils/terminal';
+
+const TERMINAL_FONT_SIZE = 12;
 
 type WsStatus = 'idle' | 'connecting' | 'connected' | 'closed' | 'error';
 
@@ -23,21 +27,20 @@ export default function TerminalScreen() {
   const params = useLocalSearchParams<{ id?: string; name?: string }>();
   const containerId = Array.isArray(params.id) ? params.id[0] : params.id ?? '';
   const containerName = Array.isArray(params.name) ? params.name[0] : params.name ?? '';
-  const { width, height } = useWindowDimensions();
-
   const termRef = useRef<XtermWebViewHandle | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const [initialized, setInitialized] = useState(false);
   const [status, setStatus] = useState<WsStatus>('idle');
   const [shells, setShells] = useState<string[]>(['/bin/sh']);
   const [shell, setShell] = useState('/bin/sh');
+  const [userInput, setUserInput] = useState('');
+  const [execUser, setExecUser] = useState('');
+  const [viewport, setViewport] = useState({ width: 0, height: 0 });
+  const [cellSize, setCellSize] = useState({ width: 0, height: 0 });
 
   const termSize = useMemo(
-    () => ({
-      cols: Math.max(24, Math.floor((width - 8) / 7.9)),
-      rows: Math.max(10, Math.floor((height - 190) / 17)),
-    }),
-    [width, height],
+    () => calculateTerminalSize(viewport.width - 4, viewport.height - 4, cellSize.width, cellSize.height),
+    [viewport, cellSize],
   );
   const sizeRef = useRef(termSize);
 
@@ -76,10 +79,11 @@ export default function TerminalScreen() {
 
     setStatus('connecting');
     try {
-      const wsBase = client.getBaseUrl().replace(/^http/i, 'ws');
-      let url = `${wsBase}/api/containers/${encodeURIComponent(containerId)}/exec?shell=${encodeURIComponent(shell)}&user=root`;
-      const envId = client.getEnvId();
-      if (envId) url += `&envId=${encodeURIComponent(envId)}`;
+      const url = buildTerminalWsUrl(client.getBaseUrl(), containerId, {
+        shell,
+        user: execUser,
+        envId: client.getEnvId(),
+      });
 
       const headers = client.getAuthHeaders();
       const WebSocketCtor = WebSocket as unknown as RnWebSocketCtor;
@@ -123,7 +127,7 @@ export default function TerminalScreen() {
     } catch {
       setStatus('error');
     }
-  }, [client, containerId, initialized, shell, t]);
+  }, [client, containerId, execUser, initialized, shell, t]);
 
   useEffect(() => {
     if (!initialized) return;
@@ -164,6 +168,15 @@ export default function TerminalScreen() {
     }
   }
 
+  function applyUser() {
+    const next = userInput.trim();
+    if (next !== execUser) {
+      setExecUser(next);
+    } else if (status !== 'connecting') {
+      connect();
+    }
+  }
+
   const statusText =
     status === 'connecting'
       ? t('terminal_connecting')
@@ -197,6 +210,30 @@ export default function TerminalScreen() {
         ) : (
           <Text style={styles.shellLabel}>{shell}</Text>
         )}
+        <View style={styles.userRow}>
+          <Text style={styles.shellLabel}>{t('terminal_user')}</Text>
+          <TextInput
+            style={styles.userInput}
+            value={userInput}
+            onChangeText={setUserInput}
+            placeholder={t('terminal_userPlaceholder')}
+            placeholderTextColor={colors.textDim}
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="done"
+            onSubmitEditing={applyUser}
+            editable={status !== 'connecting'}
+            testID="terminal-user"
+          />
+          <Button
+            label={t('terminal_applyUser')}
+            small
+            variant="secondary"
+            disabled={status === 'connecting'}
+            onPress={applyUser}
+            testID="terminal-apply-user"
+          />
+        </View>
         <View style={styles.statusRow}>
           <Text
             style={[
@@ -219,7 +256,27 @@ export default function TerminalScreen() {
         </View>
       </View>
 
-      <View style={styles.terminalWrap}>
+      <View
+        style={styles.terminalWrap}
+        onLayout={(e) => {
+          const { width, height } = e.nativeEvent.layout;
+          setViewport((prev) => (prev.width === width && prev.height === height ? prev : { width, height }));
+        }}
+      >
+        <RNText
+          style={styles.measureText}
+          onLayout={(e) => {
+            const { width, height } = e.nativeEvent.layout;
+            const cellWidth = width / 10;
+            if (cellWidth > 0 && height > 0) {
+              setCellSize((prev) =>
+                prev.width === cellWidth && prev.height === height ? prev : { width: cellWidth, height },
+              );
+            }
+          }}
+        >
+          MMMMMMMMMM
+        </RNText>
         <XtermJsWebView
           ref={termRef}
           style={styles.terminal}
@@ -229,7 +286,7 @@ export default function TerminalScreen() {
           onData={onData}
           xtermOptions={{
             fontFamily: 'monospace',
-            fontSize: 12,
+            fontSize: TERMINAL_FONT_SIZE,
             cursorBlink: true,
             theme: {
               background: colors.bg,
@@ -255,6 +312,30 @@ const makeStyles = (colors: Palette) =>
       backgroundColor: colors.surface,
     },
     shellRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
+    userRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    userInput: {
+      flex: 1,
+      minHeight: 30,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      color: colors.text,
+      backgroundColor: colors.bg,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: radius.sm,
+      fontSize: 12,
+      fontFamily: 'monospace',
+    },
+    measureText: {
+      position: 'absolute',
+      left: -1000,
+      top: 0,
+      opacity: 0,
+      color: colors.text,
+      fontFamily: 'monospace',
+      fontSize: TERMINAL_FONT_SIZE,
+      includeFontPadding: false,
+    },
     shellLabel: { color: colors.textDim, fontSize: 11, fontFamily: 'monospace' },
     statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
     statusText: { fontSize: 11, flex: 1 },
