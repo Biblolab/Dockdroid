@@ -1,0 +1,1 @@
+1.9.1: hashed app lock PIN with lockout backoff; configurable terminal user and measured terminal size; signing and CI fixes.
