@@ -97,6 +97,7 @@ your usage is never tracked.
 ## Download & Releases
 
 - **GitHub Releases**: Download prebuilt `.apk` files directly from the [Releases](https://github.com/Biblolab/Dockdroid/releases) tab.
+- **Play Protect warning**: these builds are sideloaded, so Android will usually warn about them. Tap **More details → Install anyway**. The APKs are signed with the project's release key.
 - **Obtainium**: Install and auto-update via [Obtainium](https://github.com/ImranR98/Obtainium) – tap
   [this link](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2FBiblolab%2FDockdroid)
   to add Dockdroid to Obtainium, or add `https://github.com/Biblolab/Dockdroid` manually.
