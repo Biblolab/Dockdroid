@@ -130,6 +130,9 @@ export default function ConnectScreen() {
               autoCapitalize="none"
               autoCorrect={false}
               secureTextEntry
+              autoComplete="password"
+              textContentType="password"
+              importantForAutofill="yes"
             />
           </View>
           <Text style={styles.hint}>{t('connect_tokenHint')}</Text>
