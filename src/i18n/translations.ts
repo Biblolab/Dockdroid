@@ -518,6 +518,10 @@ const en = {
   stack_deploy_logFailed: 'Could not load the deploy log.',
   logs_search: 'Search logs',
   logs_noResults: 'No log lines match your search',
+  applock_lockedOut: 'Too many tries. Try again in {seconds}s.',
+  terminal_user: 'User',
+  terminal_userPlaceholder: 'container default',
+  terminal_applyUser: 'Apply',
 } as const;
 
 export type TransKey = keyof typeof en;
@@ -1016,6 +1020,10 @@ const nb: Record<TransKey, string> = {
   stack_deploy_logFailed: 'Could not load the deploy log.',
   logs_search: 'Search logs',
   logs_noResults: 'No log lines match your search',
+  applock_lockedOut: 'Too many tries. Try again in {seconds}s.',
+  terminal_user: 'User',
+  terminal_userPlaceholder: 'container default',
+  terminal_applyUser: 'Apply',
 };
 
 const es: Record<TransKey, string> = {
@@ -1490,6 +1498,10 @@ const es: Record<TransKey, string> = {
   stack_deploy_logFailed: 'Could not load the deploy log.',
   logs_search: 'Search logs',
   logs_noResults: 'No log lines match your search',
+  applock_lockedOut: 'Too many tries. Try again in {seconds}s.',
+  terminal_user: 'User',
+  terminal_userPlaceholder: 'container default',
+  terminal_applyUser: 'Apply',
 };
 const fr: Record<TransKey, string> = {
   connect_subtitle: "Connectez-vous à votre propre serveur Dockhand pour gérer et mettre à jour les conteneurs.",
@@ -1963,6 +1975,10 @@ const fr: Record<TransKey, string> = {
   stack_deploy_logFailed: 'Could not load the deploy log.',
   logs_search: 'Search logs',
   logs_noResults: 'No log lines match your search',
+  applock_lockedOut: 'Too many tries. Try again in {seconds}s.',
+  terminal_user: 'User',
+  terminal_userPlaceholder: 'container default',
+  terminal_applyUser: 'Apply',
 };
 export { en, nb };
 
